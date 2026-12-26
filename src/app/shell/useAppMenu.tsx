@@ -12,6 +12,7 @@ import { ABOUT_TAB, HELP_TAB } from "../settings/SettingsDialog.js";
 import type { Project } from "../useProject.js";
 import { useCommandKey } from "../shortcuts.js";
 import { appMenu, helpMenu } from "./appMenu.js";
+import { viewItems, type Navigation } from "./viewItems.js";
 import { t } from "../../i18n/i18n.js";
 
 // Serie… is in the sidebar's book menu on a computer, and in the menu on a phone.
@@ -93,6 +94,7 @@ function menuActions(
   { app, project }: { app: AppState; project: Project },
   dialogs: Dialogs,
   shelf: Shelf,
+  navigation: Navigation,
 ) {
   const { backups, feedback, revision } = dialogs;
   return {
@@ -104,6 +106,8 @@ function menuActions(
     sharing: collaborationItems(project, app.zip.run),
     showBackups: backups.open,
     sendFeedback: feedback.open,
+    view: viewItems(app, navigation),
+    openProfile: app.profile.open,
     book: bookItems(dialogs),
     openSettings: () => app.writingMode.settingsDialog.open(),
     openShortcuts: () => app.writingMode.settingsDialog.open(HELP_TAB),
@@ -112,9 +116,12 @@ function menuActions(
 }
 
 /** The open book's menu, with the dialogs it opens. */
-export function useAppMenu({ app, project }: { app: AppState; project: Project }) {
+export function useAppMenu(
+  { app, project }: { app: AppState; project: Project },
+  navigation: Navigation,
+) {
   const dialogs = useMenuDialogs({ app, project });
-  const actions = menuActions({ app, project }, dialogs, useShelfKeys(app));
+  const actions = menuActions({ app, project }, dialogs, useShelfKeys(app), navigation);
   const menu = useMenuButton(t("Meny"), appMenu(actions));
   const layers = (
     <>

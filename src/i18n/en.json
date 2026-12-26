@@ -1356,5 +1356,9 @@
   "Google Drive svarade med fel {status}. Skrivro försöker igen.": "Google Drive answered with error {status}. Skrivro will try again.",
   "Synken har stannat. Logga in på Google igen.": "Sync has stopped. Sign in to Google again.",
   "Synken når inte Google Drive. Texten är sparad här.": "Sync cannot reach Google Drive. Your text is saved here.",
-  "Skickar det sista till Google Drive…": "Sending the last of your text to Google Drive…"
+  "Skickar det sista till Google Drive…": "Sending the last of your text to Google Drive…",
+  "Läsa och visa": "Read and view",
+  "Redaktör": "Editor",
+  "Fler val: färg och blanda genrer": "More choices: colour and mixed genres",
+  "Fler val: blanda genrer": "More choices: mixed genres"
 }

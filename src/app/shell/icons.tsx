@@ -41,20 +41,6 @@ export const ColumnIcon = () => (
   </Icon>
 );
 
-export const BackIcon = () => (
-  <Icon>
-    <path d="M19 12H5" />
-    <path d="m11 6-6 6 6 6" />
-  </Icon>
-);
-
-export const ForwardIcon = () => (
-  <Icon>
-    <path d="M5 12h14" />
-    <path d="m13 6 6 6-6 6" />
-  </Icon>
-);
-
 export const PenIcon = () => (
   <Icon size={15}>
     <path d="M4 20h4L19 9l-4-4L4 16z" />
@@ -65,14 +51,6 @@ export const BookIcon = () => (
   <Icon size={15}>
     <path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z" />
     <path d="M4 21V5" />
-  </Icon>
-);
-
-/** Two open pages, for Läs som bok. */
-export const ReadIcon = () => (
-  <Icon>
-    <path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2z" />
-    <path d="M22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z" />
   </Icon>
 );
 

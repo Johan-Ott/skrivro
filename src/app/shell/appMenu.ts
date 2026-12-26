@@ -11,7 +11,6 @@ export interface AppMenuActions {
   showShelf: () => void;
   newProject: () => void;
   openFolder: () => void;
-  /** A book from Skrivro/ in Google Drive; left out where there is no Drive or no library. */
   /** Null when no text is open, or on the bookshelf. */
   showVersions: (() => void) | null;
   /** Null on the bookshelf, where there is no book to pack. */
@@ -22,6 +21,10 @@ export interface AppMenuActions {
   sharing: MenuItem[];
   /** Null where Skrivro keeps no copies, as in the browser. */
   showBackups: (() => void) | null;
+  /** Ways to see the open book, and back to where the writer was; empty on the bookshelf. */
+  view: MenuItem[];
+  /** Null on the bookshelf, where the writer's picture opens the profile. */
+  openProfile: (() => void) | null;
   /** The book's own: Tema, Serie and Mallar och bitar; empty on the bookshelf. */
   book: MenuItem[];
   openSettings: () => void;
@@ -39,7 +42,7 @@ const BOOK_ITEMS: [BookAction, string][] = [
   ["showBackups", t("Säkerhetskopior…")],
 ];
 
-/** Nytt i Skrivro for the phone, which has no top bar to hold its icon. */
+/** Nytt i Skrivro, whether or not there is something unread. */
 export const newsItem = (): MenuItem => ({ label: newsLabel(), onSelect: openNews });
 
 /** A row that opens its items beside it; none when it has nothing to hold. */
@@ -88,8 +91,11 @@ export function helpMenu(actions: AppMenuActions): MenuItem[] {
     onSelect: actions.openShortcuts,
   };
   const about = { label: t("Om Skrivro"), separatorBefore: true, onSelect: actions.openAbout };
-  return [...helpItems(help, actions.sendFeedback), about];
+  return [...helpItems(help, actions.sendFeedback), newsItem(), about];
 }
+
+const profileItem = ({ openProfile }: AppMenuActions): MenuItem[] =>
+  openProfile ? [{ label: t("Din profil…"), onSelect: openProfile }] : [];
 
 /** The one menu on a computer: the books, what the open one holds, and Skrivro itself. */
 export function appMenu(actions: AppMenuActions): MenuItem[] {
@@ -97,9 +103,11 @@ export function appMenu(actions: AppMenuActions): MenuItem[] {
     { label: t("Bokhylla"), shortcut: shortcutOf("shelf"), onSelect: actions.showShelf },
     { label: t("Ny bok"), shortcut: shortcutOf("newBook"), onSelect: actions.newProject },
     { label: t("Öppna bok…"), onSelect: actions.openFolder },
-    ...group(t("Boken"), actions.book, true),
+    ...group(t("Läsa och visa"), actions.view, true),
+    ...group(t("Boken"), actions.book),
     ...bookGroups(actions),
     { label: t("Genrepaket…"), separatorBefore: true, onSelect: () => openPacks() },
+    ...profileItem(actions),
     {
       label: t("Inställningar"),
       shortcut: shortcutOf("settings"),

@@ -116,7 +116,7 @@ async function startUpdated(page: Page, releases?: object[]) {
 
 const NEWS = `Nytt i Skrivro ${VERSION}`;
 
-test("after an update nothing opens by itself, and the dot stays until the news is opened", async ({
+test("after an update nothing opens by itself, and the gift stays until the news is opened", async ({
   page,
 }) => {
   await startUpdated(page);
@@ -131,10 +131,10 @@ test("after an update nothing opens by itself, and the dot stays until the news 
 
   await icon.click();
   await expect(news).toContainText("Tidslinje");
-  await expect(dot).toBeHidden();
+  await expect(icon).toHaveCount(0);
   await page.reload();
-  await expect(icon).toBeVisible();
-  await expect(dot).toBeHidden();
+  await expect(page.getByRole("button", { name: "Hjälp" })).toBeVisible();
+  await expect(icon).toHaveCount(0);
 });
 
 test("the news leads to feedback", async ({ page }) => {

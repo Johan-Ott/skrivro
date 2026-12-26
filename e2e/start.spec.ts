@@ -33,6 +33,7 @@ test("a new book's genre gives its structure, and what it gets shows before it i
   await page.getByRole("button", { name: "Fortsätt" }).click();
 
   await page.getByRole("radio", { name: "Deckare" }).click();
+  await page.getByRole("button", { name: "Fler val: blanda genrer" }).click();
   for (const piece of ["Skräck", "Romans"]) {
     await page.getByRole("button", { name: piece, exact: true }).click();
   }

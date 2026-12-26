@@ -19,18 +19,24 @@ const chipsOf = (): [Shown, string][] => [
 
 type HeadProps = { counts: Record<Shown, number>; shown: Shown; onShown: (shown: Shown) => void };
 
+// With one kind waiting there is nothing to choose between, so the cards stand alone.
+const kindsIn = (counts: Record<Shown, number>) =>
+  chipsOf().filter(([each]) => each !== "allt" && counts[each] > 0).length;
+
 const MarginHead = ({ counts, shown, onShown }: HeadProps) => (
   <div className="margin-head" role="group" aria-label={t("Visa i marginalen")}>
-    {chipsOf().map(([each, label]) => (
-      <button
-        key={each}
-        className="chip"
-        aria-pressed={shown === each}
-        onClick={() => onShown(each)}
-      >
-        {label} <span className="margin-chip-count">{formatNumber(counts[each])}</span>
-      </button>
-    ))}
+    {chipsOf()
+      .filter(([each]) => counts[each] > 0)
+      .map(([each, label]) => (
+        <button
+          key={each}
+          className="chip"
+          aria-pressed={shown === each}
+          onClick={() => onShown(each)}
+        >
+          {label} <span className="margin-chip-count">{formatNumber(counts[each])}</span>
+        </button>
+      ))}
   </div>
 );
 
@@ -54,7 +60,7 @@ function useClickedComment(focused: string | null) {
 
 // What waits in the open scene: the editor's and the writer's suggestions, the comments, and
 // the words Granska finds used again too soon.
-function useMarginCards(app: AppState, shown: Shown) {
+function useMarginCards(app: AppState, chosen: Shown) {
   const doc = useSettledDoc(app.editor, PAUSE_MS);
   const { review, repeatWindow } = app.writingMode.settings;
   const repeats = useMemo(
@@ -63,18 +69,21 @@ function useMarginCards(app: AppState, shown: Shown) {
   );
   const comments = app.comments.comments.filter((comment) => !comment.replyTo && !comment.resolved);
   const all = { comments, changes: app.revision.changes, repeats };
+  const counts = countsOf(all);
+  const shown = kindsIn(counts) > 1 && counts[chosen] > 0 ? chosen : "allt";
   const isOn = (kind: Shown) => shown === "allt" || shown === kind;
   useClickedComment(app.comments.focused);
   return {
     doc,
-    counts: countsOf(all),
+    counts,
+    shown,
     comments: isOn("kommentarer") ? comments : [],
     changes: isOn("forslag") ? all.changes : [],
     repeats: isOn("granska") ? repeats : [],
   };
 }
 
-type Shows = ReturnType<typeof useMarginCards> & { shown: Shown; replyingTo: string | null };
+type Shows = ReturnType<typeof useMarginCards> & { replyingTo: string | null };
 
 // Placed again whenever a card comes, goes, opens or grows.
 function usePlacedCards(app: AppState, { doc, shown, replyingTo, ...cards }: Shows) {
@@ -112,19 +121,17 @@ const CommentNotes = ({ app, comments, replyingTo, onReplying }: CommentsProps) 
 
 /** Marginalen in Redigera: what waits stands beside its words, one line each but the current one. */
 export function MarginNotes({ app }: { app: AppState }) {
-  const [shown, setShown] = useState<Shown>("allt");
+  const [chosen, setChosen] = useState<Shown>("allt");
   const [replyingTo, setReplyingTo] = useState<string | null>(null);
-  const cards = useMarginCards(app, shown);
-  const { counts, comments, changes, repeats } = cards;
+  const cards = useMarginCards(app, chosen);
+  const { counts, shown, comments, changes, repeats } = cards;
   const { draft } = app.comments;
-  const box = usePlacedCards(app, { ...cards, shown, replyingTo });
+  const box = usePlacedCards(app, { ...cards, replyingTo });
   const { step, isFocusMode, settings } = app.writingMode;
   if (step !== "redigera" || isFocusMode) return null;
   return (
     <div className="margin-notes" ref={box}>
-      {(counts.allt > 0 || draft) && (
-        <MarginHead counts={counts} shown={shown} onShown={setShown} />
-      )}
+      {kindsIn(counts) > 1 && <MarginHead counts={counts} shown={shown} onShown={setChosen} />}
       <CommentNotes
         app={app}
         comments={comments}

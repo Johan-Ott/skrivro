@@ -31,7 +31,6 @@ import { useTextMenu, type WordItems } from "./spelling/useTextMenu.js";
 interface WritingAreaProps {
   /** The printed page of each block of the open scene, when page breaks are shown. */
   scenePages?: (number | undefined)[] | null;
-  runningHead?: SheetProps["runningHead"];
   folio?: SheetProps["folio"];
   /** The open scene starts its chapter, so book type gives it a drop cap. */
   opensChapter?: boolean;
@@ -177,7 +176,7 @@ function OpenSearch(props: WritingAreaProps) {
   );
 }
 
-// Focus mode has its own header, with Aa; otherwise Aa is in the top bar.
+// Focus mode has its own header, with Aa; otherwise Skrivinställningar is in the menu.
 function WritingHead(props: WritingAreaProps & { panels: ReturnType<typeof usePanels> }) {
   const { panels } = props;
   const doc = useEditorState(props.editor)?.doc;

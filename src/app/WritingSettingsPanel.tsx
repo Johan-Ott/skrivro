@@ -143,8 +143,8 @@ function PageSettings({ settings, onChange }: PanelProps) {
   );
 }
 
-// On a computer the panel hangs under the Aa that opened it, and a click outside closes it.
-// A phone marks no Aa, so there the panel keeps its place above the toolbar.
+// The panel hangs under Aa in focus mode, otherwise under the menu's button; a click outside closes
+// it. A phone marks no button, so there the panel keeps its place above the toolbar.
 function useUnderLookButton(panel: RefObject<HTMLElement | null>, onClose?: () => void) {
   const [place, setPlace] = useState<CSSProperties>();
   useLayoutEffect(() => {
@@ -153,8 +153,11 @@ function useUnderLookButton(panel: RefObject<HTMLElement | null>, onClose?: () =
     if (!button) return;
     const fit = () => {
       const box = button.getBoundingClientRect();
-      const right = Math.max(8, window.innerWidth - box.right);
-      setPlace({ position: "fixed", top: box.bottom + 8, right });
+      const isAtLeft = box.left < window.innerWidth / 2;
+      const side = isAtLeft
+        ? { left: Math.max(8, box.left), right: "auto" }
+        : { right: Math.max(8, window.innerWidth - box.right) };
+      setPlace({ position: "fixed", top: box.bottom + 8, ...side });
     };
     const closeOutside = (event: PointerEvent) => {
       const target = event.target as Node;

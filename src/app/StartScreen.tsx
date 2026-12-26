@@ -50,6 +50,7 @@ function useShelfMenu(app: App, onNewProject: () => void, isPhone: boolean) {
     newProject: onNewProject,
     openFolder: () => void app.choose(),
     ...{ showVersions: null, exportZip: null, importRevision: null, book: [], sharing: [] },
+    ...{ view: [], openProfile: null },
     showBackups: backups.open,
     sendFeedback: feedback.open,
     openSettings: () => settings.open(),

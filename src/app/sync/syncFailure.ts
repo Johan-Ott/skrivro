@@ -13,7 +13,7 @@ const FAILURES_IN_A_ROW = 3;
 
 const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
-/** Google no longer lets Skrivro in, so waiting does not help. */
+/** Google has ended the sign-in, so waiting does not help. */
 export const isSignInGone = (error: unknown) =>
   (error instanceof DriveError && error.status === 401) ||
   ["invalid_grant", t("Inte inloggad")].includes(messageOf(error));

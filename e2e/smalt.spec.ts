@@ -7,7 +7,7 @@ const fits = (element: Locator) =>
     (box) => box.scrollWidth <= box.clientWidth && box.scrollHeight <= box.clientHeight,
   );
 
-test("beside the right column Redigera's row keeps the way to the editor behind ⋯", async ({
+test("beside the right column Redigera's row keeps the way to the editor and is not cut off", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 720, height: 500 });
@@ -16,16 +16,16 @@ test("beside the right column Redigera's row keeps the way to the editor behind 
   await columnToggle(page).click();
   const walk = page.getByRole("toolbar", { name: "Genomgång" });
 
-  await walk.getByRole("button", { name: "Mer" }).click();
+  await walk.getByRole("button", { name: "Redaktör" }).click();
 
   await expect(page.getByRole("menuitem", { name: "Skicka till redaktör…" })).toBeVisible();
   expect(await fits(walk)).toBe(true);
 });
 
-test("the format row counts the whole scene until words are selected", async ({ page }) => {
+test("the format row counts words only while some are selected", async ({ page }) => {
   await openExample(page);
   const words = page.getByRole("toolbar", { name: "Formatering" }).locator(".selection-words");
-  await expect(words).toHaveText("94 ord");
+  await expect(words).toHaveCount(0);
 
   await selectFirstWord(page);
 
@@ -34,12 +34,12 @@ test("the format row counts the whole scene until words are selected", async ({ 
 
 test("a pressed button's tip does not come back over the menu it opened", async ({ page }) => {
   await openExample(page);
-  const profile = page.getByRole("button", { name: "Din profil" });
-  await profile.hover();
-  await expect(page.locator(".tooltip.shown")).toHaveText("Din profil");
+  const menu = page.getByRole("button", { name: "Meny", exact: true });
+  await menu.hover();
+  await expect(page.locator(".tooltip.shown")).toHaveText("Meny");
 
-  await profile.click();
-  await profile.hover({ position: { x: 5, y: 5 }, force: true });
+  await menu.click();
+  await menu.hover({ position: { x: 5, y: 5 }, force: true });
   await page.waitForTimeout(700);
 
   await expect(page.locator(".tooltip.shown")).toHaveCount(0);

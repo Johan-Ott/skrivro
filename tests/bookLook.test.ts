@@ -1,13 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  bookLook,
-  chapterLabel,
-  chapterTitle,
-  placeInBook,
-  runningHead,
-} from "../src/app/bookLook";
-
-const texts = { title: "Vintervägen", author: "Johan", chapter: "Brevet" };
+import { bookLook, chapterLabel, chapterTitle, placeInBook } from "../src/app/bookLook";
 
 describe("book type follows the book's design", () => {
   it("numbers the chapter as the printed book does", () => {
@@ -23,12 +15,6 @@ describe("book type follows the book's design", () => {
     expect(placeInBook(fields, 8, "Köket")).toBe("Köket");
     expect(chapterTitle({}, "Kapitel 8")).toBe("Kapitel 8");
     expect(chapterTitle(fields, "Kapitel 8")).toBe("");
-  });
-
-  it("shows the running head once when both pages show the same", () => {
-    expect(runningHead({}, texts)).toEqual({ book: "Vintervägen", chapter: "" });
-    const design = { headerLeft: "forfattare", headerRight: "kapitel" };
-    expect(runningHead({ design }, texts)).toEqual({ book: "Johan", chapter: "Brevet" });
   });
 
   it("takes the drop cap, title case and scene break from the design", () => {

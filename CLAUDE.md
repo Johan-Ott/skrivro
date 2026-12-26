@@ -177,9 +177,11 @@ Run `npm run check` before saying a task is done. A Stop hook runs it too and bl
 - Names of notes are underlined in the open scene by a decoration plugin (`editor/mentions.ts`);
   nothing is written into the scene file. The editor only gets `{ id, pattern }` pairs from
   `useMentionLinks`; a click shows `MentionCard`.
-- The shell (`app/shell/`): the top bar (menu, sidebar, back and forward, Skriv or Publicera, the
-  day's words that open Framsteg, search, focus), the sidebar beside a white card, and Publicera in
-  their place. Innehåll lists chapters with what happens, when and status; Tidsordning is the
+- The shell (`app/shell/`): the top bar (menu, sidebar, the steps, the day's words that open
+  Framsteg, help, search, focus, right column), the sidebar beside a white card, and Publicera in
+  their place. The bar holds only what is used while writing: Läs som bok, Skrivinställningar,
+  Bakåt and Framåt are in the menu under Läsa och visa (`viewItems.ts`), beside Din profil.
+  The tree's tools and the title's menu show when the pointer or the keyboard is in the sidebar. Innehåll lists chapters with what happens, when and status; Tidsordning is the
   order the writer drags them into (project.json `timeOrder`).
 - `src/thisComputer.ts` says whether this is a Mac, from the user agent, so the browser version
   follows the same code. Three places ask: the window has no frame on Windows and draws Skrivro's
@@ -212,8 +214,9 @@ Run `npm run check` before saying a task is done. A Stop hook runs it too and bl
   scenes, the editor not editable. When format 2 comes, add its migration step in `readProjectFile`.
 - The top bar shows today's words against the daily goal. The reminder (`reminder.ts`)
   sends a local notice after the chosen hour when nothing is written; it needs Skrivro open.
-- Nytt i Skrivro (`WhatsNew.tsx`) never opens by itself: the gift icon in the top bar opens it, with a
-  dot after an update until it has been opened (`skrivro.seenVersion`). On a phone it is a menu row.
+- Nytt i Skrivro (`WhatsNew.tsx`) never opens by itself: the gift icon in the top bar opens it, and
+  shows only after an update until it has been opened (`skrivro.seenVersion`). After that it is under
+  Hjälp, and on a phone a menu row.
 - The help button in the top bar (`shell/HelpButton.tsx`) opens the same rows as Hjälp in the menu
   (`helpMenu` in `appMenu.ts`). The Discord invite is in `shell/discord.ts` and must never
   expire, since installed versions keep it.
@@ -237,8 +240,10 @@ Run `npm run check` before saying a task is done. A Stop hook runs it too and bl
   (`cursorAtBlock`). Dela scenen (Ctrl+Shift+Enter) moves the text after the cursor to a new
   scene after it; Slå ihop med nästa scen takes the next scene's text in and moves that scene to
   Papperskorg (`sceneSplitActions.ts`, `editor/sceneSplit.ts`).
-- The top bar has no formatting buttons: bold, italic and style are on the selection bar, a scene
-  break is typed as `***` on an empty line (an input rule in `editorState.ts`) or Ctrl+Enter.
+- The format row over the text (`SelectionBar.tsx`) holds undo, style, bold, italic, underline,
+  lists, scene break and comment; the rest is in its ⋯ (`RowOverflow.tsx`). It counts words only
+  while some are selected. A scene break is also typed as `***` on an empty line (an input rule in
+  `editorState.ts`) or Ctrl+Enter.
 - Editor switches (typewriter, typography, spellcheck, mentions, repetitions, comments) are one
   object, `editor.modes.current`, read by ProseMirror on every update.
 - Tauri may read and write under $HOME and $DOCUMENT without a dialog (capabilities), and

@@ -9,7 +9,6 @@ export function dayText({ words, goal }: Today) {
 
 // The day's words; a click opens Mål, with the book's goals, the week and the chapters.
 export function DayProgress({ today, onProgress }: { today: Today; onProgress: () => void }) {
-  const share = today.goal ? Math.min(100, (100 * today.words) / today.goal) : null;
   return (
     <button
       className="day-progress"
@@ -17,12 +16,7 @@ export function DayProgress({ today, onProgress }: { today: Today; onProgress: (
       title={t("Insikter och mål")}
       onClick={onProgress}
     >
-      <span>{dayText(today)}</span>
-      {share !== null && (
-        <span className="day-progress-bar">
-          <span style={{ width: `${share}%` }} />
-        </span>
-      )}
+      {dayText(today)}
     </button>
   );
 }

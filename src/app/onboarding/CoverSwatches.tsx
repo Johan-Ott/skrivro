@@ -37,7 +37,7 @@ function Swatches(props: {
 /** The plain look a book without a genre wears, Skog until the writer picks another. */
 export const plainOf = (details: { coverLook?: string }) => details.coverLook ?? "skog";
 
-function GenreSwatches({ details, onChange }: FieldProps) {
+export function GenreSwatches({ details, onChange }: FieldProps) {
   const genres = templatePieces().filter((piece) => GENRES.includes(piece.id));
   const swatches = [
     { id: "", name: t("Ingen särskild"), look: `cover-${plainOf(details)}` },
@@ -64,7 +64,8 @@ const PLAINS = COVER_CHOICES.filter(([id]) => COVER_LOOKS.includes(`cover-${id}`
   ([id, name]) => ({ id, name, look: `cover-${id}` }),
 );
 
-function PlainSwatches({ details, onChange }: FieldProps) {
+/** A plain colour, for a book without a genre. */
+export function PlainSwatches({ details, onChange }: FieldProps) {
   return (
     <div className="nb-field">
       <span className="nb-label">{hasGenre(details.type) ? t("Färg") : t("Omslag")}</span>
@@ -75,16 +76,5 @@ function PlainSwatches({ details, onChange }: FieldProps) {
         onChoose={(coverLook) => onChange({ ...details, coverLook })}
       />
     </div>
-  );
-}
-
-/** A novel or short stories choose a genre, and a plain colour while they have none. */
-export function CoverChoices(props: FieldProps) {
-  const withGenre = hasGenre(props.details.type);
-  return (
-    <>
-      {withGenre && <GenreSwatches {...props} />}
-      {!(withGenre && props.details.genre) && <PlainSwatches {...props} />}
-    </>
   );
 }
