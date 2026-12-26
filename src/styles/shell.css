@@ -811,6 +811,18 @@
   background: var(--surface-hover);
 }
 
+/* An update brought news that has not been opened. */
+
+.news-dot {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--primary);
+}
+
 /* What waits in Redigera: comments and an editor's changes. */
 
 .mode-badge {

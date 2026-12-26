@@ -2,7 +2,7 @@ import type { AppState } from "../App.js";
 import type { MenuItem } from "@llkit/Menu.js";
 import { collaborationItems } from "../exporting/collaboration.js";
 import { HELP_TAB } from "../settings/SettingsDialog.js";
-import { group, helpItems } from "../shell/appMenu.js";
+import { group, helpItems, newsItem } from "../shell/appMenu.js";
 import { openPacks } from "../packs/PackList.js";
 import type { useMenuDialogs } from "../shell/useAppMenu.js";
 import { t } from "../../i18n/i18n.js";
@@ -67,6 +67,6 @@ export function phoneMenu(
       separatorBefore: true,
       onSelect: () => app.writingMode.settingsDialog.open(),
     },
-    ...group(t("Hjälp"), helpItems(help, dialogs.feedback.open)),
+    ...group(t("Hjälp"), [newsItem(), ...helpItems(help, dialogs.feedback.open)]),
   ];
 }
