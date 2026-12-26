@@ -76,7 +76,7 @@ export function createBrowserPlatform(home: string, files: Record<string, string
     },
     guardClose: () => () => undefined,
     // The browser always runs the version it was served.
-    checkForUpdate: async () => null,
+    checkForUpdate: async () => (await window.appTest?.findUpdate?.()) ?? null,
     readClipboard: () => navigator.clipboard.readText(),
     notify,
     pickFile: (kind) => pickFile(kind.extensions),

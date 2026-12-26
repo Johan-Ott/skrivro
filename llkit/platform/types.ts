@@ -31,7 +31,7 @@ export interface BasePlatform {
   saveFile(suggestedName: string, bytes: Uint8Array, kind: FileKind): Promise<string | null>;
   /** Its path and bytes, or null if cancelled. */
   pickFile(kind: PickKind): Promise<PickedFile | null>;
-  /** Null when this is the newest, or when nothing could be asked. */
+  /** Null when this is the newest; fails when it could not be asked. */
   checkForUpdate(): Promise<AppUpdate | null>;
   /** Missing where there is no file manager. */
   showInFolder?: (path: string) => Promise<void>;
@@ -53,6 +53,10 @@ export interface AppUpdate {
   version: string;
   /** `onProgress` gets how much is downloaded, from 0 to 1, where the size is known. */
   install(onProgress?: (share: number) => void): Promise<void>;
+  /** Fetches the update in the background; missing where the system installs it, as on a phone. */
+  prepare?(): Promise<void>;
+  /** Installs what `prepare` fetched as the app closes, without starting it again. */
+  installOnClose?(): Promise<void>;
   /** A phone's update is a file Android installs, not a restart. */
   isDownload?: boolean;
   /** The release notes, one "* Svenska | English" line per change. */

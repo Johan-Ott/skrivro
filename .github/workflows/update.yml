@@ -1,0 +1,29 @@
+# A real update on Windows: an old Skrivro installs a new one when it is closed, from the button
+# and at the next start. An update that fails would leave every writer on their version, so it
+# runs whenever something it depends on changes.
+name: update
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/workflows/update.yml"
+      - "scripts/try-update.mjs"
+      - "llkit/updates.ts"
+      - "llkit/waitingUpdate.ts"
+      - "llkit/platform/computerUpdate.ts"
+      - "src/app/Update*.tsx"
+      - "src/app/*Guard.ts"
+      - "src-tauri/**"
+permissions:
+  contents: read
+jobs:
+  update:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: dtolnay/rust-toolchain@stable
+      - run: npm ci
+      - run: node scripts/try-update.mjs

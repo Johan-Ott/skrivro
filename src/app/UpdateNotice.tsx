@@ -1,108 +1,110 @@
 import { CrashOffer } from "@llkit/feedback/FeedbackDialog.js";
-import { useEffect, useState } from "react";
-import type { AppUpdate } from "./platform.js";
-import type { SceneSession } from "./sceneSession.js";
-import { checkForUpdates, dismissUpdates, useUpdates } from "@llkit/updates.js";
-import { Dialog } from "@llkit/controls.js";
+import { useEffect } from "react";
+import {
+  checkForUpdates,
+  forgetAnswer,
+  installNow,
+  putOffUpdate,
+  showUpdate,
+  useUpdates,
+} from "@llkit/updates.js";
 import { keepNotes } from "@llkit/releaseNotes.js";
+import { listenForTouch, takeWaiting } from "@llkit/waitingUpdate.js";
 import { t } from "../i18n/i18n.js";
-import { Changes, NewsLayer, useChangesSince } from "./WhatsNew.js";
+import type { AppUpdate } from "./platform.js";
+import { flushAllSaves, saveGuard } from "./saveGuard.js";
+import { UpdateDialog } from "./UpdateDialog.js";
+import { NewsLayer } from "./WhatsNew.js";
 
-// At the start and then every six hours, as long as Skrivro is open.
+// At the start and then every six hours, as long as Skrivro is open. A computer that starts
+// without its network yet tries again soon.
 const EVERY = 6 * 60 * 60 * 1000;
+const RETRY = 10 * 60 * 1000;
 const SAID_FOR = 4000;
 
 function useRegularChecks() {
   useEffect(() => {
-    void checkForUpdates();
-    const timer = setInterval(() => void checkForUpdates(), EVERY);
-    return () => clearInterval(timer);
+    let isStopped = false;
+    let timer: ReturnType<typeof setTimeout>;
+    const look = async () => {
+      const isDone = await checkForUpdates();
+      if (!isStopped) timer = setTimeout(() => void look(), isDone ? EVERY : RETRY);
+    };
+    void look();
+    return () => {
+      isStopped = true;
+      clearTimeout(timer);
+    };
   }, []);
 }
 
-// Saved first: a scene that cannot be saved stays open, since the restart would lose it.
-function useInstall(update: AppUpdate, session: SceneSession) {
-  const [progress, setProgress] = useState<number | null>(null);
-  const install = async () => {
-    setProgress(0);
-    if (!(await session.autosave.flush())) return setProgress(null);
-    await update.install(setProgress).catch(() => undefined);
-    setProgress(null);
-  };
-  return { progress, install };
+// On the shelf nothing waits to be saved and the window would close unguarded, so a fetched
+// update keeps the guard on.
+function useInstallOnClose(isReady: boolean) {
+  useEffect(() => (isReady ? saveGuard(() => Promise.resolve(true)) : undefined), [isReady]);
 }
 
-function UpdateDialog(props: { update: AppUpdate; session: SceneSession; onClose: () => void }) {
-  const { update, session, onClose } = props;
-  const { progress, install } = useInstall(update, session);
-  const action = update.isDownload ? t("Hämta") : t("Starta om och uppdatera");
-  const changes = useChangesSince(__APP_VERSION__, update.version, update.notes ?? "");
-  return (
-    <Dialog label={t("Skrivro {version} finns", { version: update.version })} onClose={onClose}>
-      <Changes changes={changes} />
-      {progress !== null && !update.isDownload && (
-        <progress className="update-progress" value={progress} max={1} aria-label={t("Hämtar")} />
-      )}
-      <div className="dialog-actions">
-        <button className="button ghost" onClick={onClose}>
-          {t("Senare")}
-        </button>
-        <button
-          className="button primary"
-          disabled={progress !== null}
-          onClick={() => void install()}
-        >
-          {progress === null ? action : t("Uppdaterar…")}
-        </button>
-      </div>
-    </Dialog>
-  );
-}
+// Read as Skrivro starts, before this run finds its own update.
+const isLeftFromLastRun = takeWaiting();
+const isTouched = listenForTouch(window);
 
-function NewVersion({ update, session }: { update: AppUpdate; session: SceneSession }) {
-  const [isOpen, setOpen] = useState(false);
-  useEffect(() => keepNotes(update.version, update.notes ?? ""), [update]);
-  return (
-    <>
-      <div className="toast update-notice" role="status">
-        <span>{t("Skrivro {version} finns.", { version: update.version })}</span>
-        <button className="button primary small" onClick={() => setOpen(true)}>
-          {t("Se vad som är nytt")}
-        </button>
-        <button className="button ghost small" onClick={dismissUpdates}>
-          {t("Senare")}
-        </button>
-      </div>
-      {isOpen && <UpdateDialog update={update} session={session} onClose={() => setOpen(false)} />}
-    </>
-  );
-}
-
-function IsLatest() {
+// The last run never got to install its update, as when the computer was shut down. It is
+// installed now, unless the writer has already begun.
+function useInstallAtStart(update: AppUpdate | null, isReady: boolean) {
   useEffect(() => {
-    const timer = setTimeout(dismissUpdates, SAID_FOR);
+    if (!update || !isReady || !isLeftFromLastRun || isTouched()) return;
+    void flushAllSaves().then((isSaved) => (isSaved ? installNow(update) : false));
+  }, [update, isReady]);
+}
+
+// A phone has no top bar for the Uppdatera button, and its update waits for the writer.
+const PhoneNotice = ({ update }: { update: AppUpdate }) => (
+  <div className="toast update-notice" role="status">
+    <span>{t("Skrivro {version} finns.", { version: update.version })}</span>
+    <button className="button primary small" onClick={showUpdate}>
+      {t("Se vad som är nytt")}
+    </button>
+    <button className="button ghost small" onClick={putOffUpdate}>
+      {t("Senare")}
+    </button>
+  </div>
+);
+
+function Answer({ answer }: { answer: "latest" | "failed" }) {
+  useEffect(() => {
+    const timer = setTimeout(forgetAnswer, SAID_FOR);
     return () => clearTimeout(timer);
-  }, []);
+  }, [answer]);
   return (
     <div className="toast update-notice" role="status">
-      <span>{t("Du har den senaste versionen av Skrivro.")}</span>
+      <span>
+        {answer === "latest"
+          ? t("Du har den senaste versionen av Skrivro.")
+          : t("Det gick inte att söka efter uppdateringar. Kontrollera nätet och försök igen.")}
+      </span>
     </div>
   );
 }
 
-/** A newer Skrivro, offered quietly; when asked for by hand, that this is the newest. */
-function VersionNotice({ session }: { session: SceneSession }) {
+/** A newer Skrivro is fetched and installed quietly on a computer, and offered on a phone. */
+function VersionNotice() {
   useRegularChecks();
-  const { update, isLatest } = useUpdates();
-  if (update) return <NewVersion update={update} session={session} />;
-  return isLatest ? <IsLatest /> : null;
+  const { update, isReady, isShown, isPutOff, answer } = useUpdates();
+  useInstallOnClose(isReady);
+  useInstallAtStart(update, isReady);
+  useEffect(() => {
+    if (update) keepNotes(update.version, update.notes ?? "");
+  }, [update]);
+  if (update && isShown) return <UpdateDialog update={update} isReady={isReady} />;
+  if (update?.isDownload && !isPutOff) return <PhoneNotice update={update} />;
+  return answer && <Answer answer={answer} />;
 }
 
-/** What Skrivro says at start: a new version, or an offer to report a crash. What is new waits
- *  behind its icon in the top bar. */
-export const UpdateNotice = ({ session }: { session: SceneSession }) => (
+/** What Skrivro says at start: an offer to report a crash, and on a phone a new version. What is
+ *  new waits behind its icon in the top bar. */
+export const UpdateNotice = () => (
   <>
-    <VersionNotice session={session} />
+    <VersionNotice />
     <NewsLayer />
     <CrashOffer />
   </>

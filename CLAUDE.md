@@ -303,8 +303,13 @@ Run `npm run check` before saying a task is done. A Stop hook runs it too and bl
   `tauri.release.conf.json` (bundling and updater files on) into a draft GitHub release. The
   matrix has no macOS runner: an unsigned Mac app does not open, so macOS waits for an Apple
   Developer account (docs/release.md).
-- Publishing the draft makes its `latest.json` the newest; the app asks for it once at start
-  (`UpdateNotice.tsx`) and offers to restart into the new version. Updates are signed: the public
+- Publishing the draft makes its `latest.json` the newest; the app asks for it at start and every six
+  hours, or after ten minutes when it could not (`llkit/updates.ts`, `UpdateNotice.tsx`). A computer
+  fetches it in the background and installs it as Skrivro closes, or at the next start if the
+  computer was shut down first (`llkit/waitingUpdate.ts`); the top bar's Uppdatera restarts into it
+  now. Nothing pops up and nothing restarts while someone writes. Android shows a notice, since the
+  phone must allow the APK. The dev window never updates. `.github/workflows/update.yml` runs a real
+  update on Windows (`scripts/try-update.mjs`) for every pull request that touches this. Updates are signed: the public
   key is in tauri.conf.json, the private key is `~/.tauri/penna-updater.key` on Johan's computer
   and the GitHub secret `TAURI_SIGNING_PRIVATE_KEY`. Losing it means users must reinstall once.
 
