@@ -6,6 +6,7 @@ import { cursorAtBlock } from "../../editor/commands.js";
 import { sidebarProps } from "../paneProps.js";
 import { PublishView } from "../publish/PublishView.js";
 import { openScene, writeOverScene } from "../sceneSession.js";
+import { renameOpenBook } from "./useAppMenu.js";
 import { SyncView } from "../sync/SyncReview.js";
 import { openIfOnDisk } from "../useSceneSession.js";
 import type { Project } from "../useProject.js";
@@ -56,6 +57,7 @@ export function ContentsScreen(
       onSetStatus={(ids, status) =>
         ids.forEach((id) => app.treeHandlers.onSetSceneStatus(id, status))
       }
+      onRenameBook={renameOpenBook(app)}
       onReadBook={() => app.writingMode.read(null)}
       onShowDrafts={() => app.drafts.show(null)}
       onShowTasks={() => (app.writingMode.goTo("redigera"), app.writingMode.setReviewOpen(true))}

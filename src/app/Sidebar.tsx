@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useState, type MouseEvent, type ReactNode } from "react";
 import { SeriesDialog } from "./notes/SeriesDialog.js";
 import { useMenuButton } from "@llkit/Menu.js";
 import { ChevronDownIcon, ContentsIcon } from "./shell/icons.js";
@@ -20,6 +20,7 @@ interface SidebarProps extends TreeViewProps {
   onCreateSeries: (title: string, noteIds: string[], seriesNumber: number | null) => void;
   isContentsShown: boolean;
   onShowContents: () => void;
+  onRenameBook: () => void;
   onShowShelf: () => void;
   syncReviewCount: number;
   onShowSyncReview: () => void;
@@ -80,7 +81,11 @@ const ContentsButton = ({ onShow }: { onShow: () => void }) => (
 type Opens = Record<"series" | "templates", { open: () => void }>;
 
 const bookMenu = (props: SidebarProps, dialogs: Opens) => [
-  ...addMenu({ add: props.onAdd }),
+  { label: t("Byt namn på boken…"), onSelect: props.onRenameBook },
+  ...addMenu({ add: props.onAdd }).map((item, index) => ({
+    ...item,
+    separatorBefore: index === 0,
+  })),
   { label: t("Serie…"), separatorBefore: true, onSelect: dialogs.series.open },
   { label: t("Mallar och bitar…"), onSelect: dialogs.templates.open },
 ];
@@ -89,9 +94,16 @@ function BookTitle(props: SidebarProps) {
   const series = useSeriesDialog(props);
   const templates = useTemplatesDialog(props);
   const menu = useMenuButton(t("Lägg till"), bookMenu(props, { series, templates }));
+  // A right-click opens the menu and a double-click renames, as on the rows of the tree.
+  const openMenu = (event: MouseEvent<HTMLElement>) => (event.preventDefault(), menu.open(event));
   return (
     <div className={props.isContentsShown ? "book-title-row chosen" : "book-title-row"}>
-      <button className="book-title-button" onClick={props.onShowContents}>
+      <button
+        className="book-title-button"
+        onClick={props.onShowContents}
+        onContextMenu={openMenu}
+        onDoubleClick={props.onRenameBook}
+      >
         {props.project.name}
       </button>
       <ContentsButton onShow={props.onShowContents} />
