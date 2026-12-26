@@ -1197,5 +1197,8 @@
   "Som brödtexten": "Wie der Fließtext",
   "Som från början": "Wie anfangs",
   "Så här står stilens text i boken.": "So steht der Text dieser Formatvorlage im Buch.",
-  "Brödtextens typsnitt och storlek väljs i Publicera.": "Schrift und Größe des Fließtexts wählst du unter Veröffentlichen."
+  "Brödtextens typsnitt och storlek väljs i Publicera.": "Schrift und Größe des Fließtexts wählst du unter Veröffentlichen.",
+  "Boken kunde inte skapas. {reason}": "Das Buch konnte nicht erstellt werden. {reason}",
+  "Boken kunde inte byta namn. {reason}": "Das Buch konnte nicht umbenannt werden. {reason}",
+  "Försök igen.": "Versuche es noch einmal."
 }

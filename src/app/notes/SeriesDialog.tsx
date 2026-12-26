@@ -6,6 +6,7 @@ import { platform } from "../platform.js";
 import { Switch } from "@llkit/controls.js";
 import type { Project } from "../useProject.js";
 import { useEscape } from "@llkit/keys.js";
+import { Backdrop } from "@llkit/Backdrop.js";
 import { DialogActions } from "@llkit/controls.js";
 import { t } from "../../i18n/i18n.js";
 
@@ -170,13 +171,12 @@ export function SeriesDialog(props: SeriesDialogProps) {
   const form = useSeriesForm(props);
   useEscape(props.onClose);
   return (
-    <div className="dialog-backdrop" onClick={props.onClose}>
+    <Backdrop onClose={props.onClose}>
       <form
         className="dialog note-dialog"
         role="dialog"
         aria-modal="true"
         aria-label={t("Serie")}
-        onClick={(event) => event.stopPropagation()}
         onSubmit={(event) => (event.preventDefault(), form.isReady && form.save())}
       >
         <span className="dialog-title">{t("Serie")}</span>
@@ -184,6 +184,6 @@ export function SeriesDialog(props: SeriesDialogProps) {
         <ChoiceFields form={form} />
         <DialogActions isReady={form.isReady} label={t("Spara")} onClose={props.onClose} />
       </form>
-    </div>
+    </Backdrop>
   );
 }

@@ -30,6 +30,10 @@ function useSeriesChoice(app: AppState, project: Project) {
   return { open: () => setOpen(true), layer };
 }
 
+// The name is read with the book, so it is read again once the new title is saved.
+export const renameOpenBook = (app: AppState) => (title: string) =>
+  void app.updateFields({ title }).then(() => app.refresh());
+
 // The dialogs the menu opens come with it.
 export function useMenuDialogs({ app, project }: { app: AppState; project: Project }) {
   const dirs = [project.dir, app.series?.dir].filter((dir) => dir !== undefined);
@@ -37,6 +41,7 @@ export function useMenuDialogs({ app, project }: { app: AppState; project: Proje
   const feedback = useFeedbackDialog();
   const revision = useEditorsFile(app, project);
   const series = useSeriesChoice(app, project);
+  const rename = useRenameBook(project.name, renameOpenBook(app));
   const { libraryDir } = app.startup.preferences;
   const bookProps = {
     project,
@@ -54,9 +59,10 @@ export function useMenuDialogs({ app, project }: { app: AppState; project: Proje
       {feedback.layer}
       {revision.layer}
       {series.layer}
+      {rename.layer}
     </>
   );
-  return { backups, feedback, revision, series, theme, templates, layers };
+  return { backups, feedback, revision, series, rename, theme, templates, layers };
 }
 
 // Bokhylla and Ny bok, by the menu and by their keys; a new book is made from the shelf.
@@ -72,19 +78,12 @@ function useShelfKeys(app: AppState) {
 }
 
 // The book's own, as the phone's menu has them under Boken.
-const bookItems = (dialogs: ReturnType<typeof useMenuDialogs>, rename: () => void) => [
-  { label: t("Byt namn på boken…"), onSelect: rename },
+const bookItems = (dialogs: ReturnType<typeof useMenuDialogs>) => [
+  { label: t("Byt namn på boken…"), onSelect: dialogs.rename.open },
   { label: t("Tema…"), onSelect: dialogs.theme.open },
   { label: t("Serie…"), onSelect: dialogs.series.open },
   { label: t("Mallar och bitar…"), onSelect: dialogs.templates.open },
 ];
-
-// The name is read with the book, so it is read again once the new title is saved.
-const useBookRename = (app: AppState, project: Project) =>
-  useRenameBook(
-    project.name,
-    (title) => void app.updateFields({ title }).then(() => app.refresh()),
-  );
 
 type Dialogs = ReturnType<typeof useMenuDialogs>;
 type Shelf = ReturnType<typeof useShelfKeys>;
@@ -94,7 +93,6 @@ function menuActions(
   { app, project }: { app: AppState; project: Project },
   dialogs: Dialogs,
   shelf: Shelf,
-  rename: () => void,
 ) {
   const { backups, feedback, revision } = dialogs;
   return {
@@ -106,7 +104,7 @@ function menuActions(
     sharing: collaborationItems(project, app.zip.run),
     showBackups: backups.open,
     sendFeedback: feedback.open,
-    book: bookItems(dialogs, rename),
+    book: bookItems(dialogs),
     openSettings: () => app.writingMode.settingsDialog.open(),
     openShortcuts: () => app.writingMode.settingsDialog.open(HELP_TAB),
     openAbout: () => app.writingMode.settingsDialog.open(ABOUT_TAB),
@@ -116,15 +114,13 @@ function menuActions(
 /** The open book's menu, with the dialogs it opens. */
 export function useAppMenu({ app, project }: { app: AppState; project: Project }) {
   const dialogs = useMenuDialogs({ app, project });
-  const rename = useBookRename(app, project);
-  const actions = menuActions({ app, project }, dialogs, useShelfKeys(app), rename.open);
+  const actions = menuActions({ app, project }, dialogs, useShelfKeys(app));
   const menu = useMenuButton(t("Meny"), appMenu(actions));
   const layers = (
     <>
       {menu.menu}
       {dialogs.layers}
-      {rename.layer}
     </>
   );
-  return { onMenu: menu.open, menu: layers };
+  return { onMenu: menu.open, menu: layers, rename: dialogs.rename.open };
 }

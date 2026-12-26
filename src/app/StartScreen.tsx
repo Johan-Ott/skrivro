@@ -17,13 +17,14 @@ import { t } from "../i18n/i18n.js";
 import { recordFailure } from "@llkit/errorLog.js";
 import { platform } from "./platform.js";
 import { libraryOf, startDetails } from "./onboarding/books.js";
-import { Opening, useBookActions } from "./shelf/useBookActions.js";
+import { useBookActions } from "./shelf/useBookActions.js";
 import { NewBookDialog } from "./onboarding/NewBookDialog.js";
 import type { ProjectDetails } from "../project/newProject.js";
 import { Welcome } from "./onboarding/Welcome.js";
 import { firstLanguage, type Choices } from "./onboarding/FirstChoices.js";
 import { Bookshelf } from "./shelf/Bookshelf.js";
 import { useCloudBooks } from "./shelf/useCloudBooks.js";
+import { ShelfNotices } from "./shelf/ShelfNotices.js";
 import { useArrival } from "./shelf/Arrival.js";
 import { shelfHandlers } from "./shelf/shelfHandlers.js";
 
@@ -160,7 +161,7 @@ function Shelf({ app }: StartScreenProps) {
         onArrived={arrival.done}
         {...shelfHandlers(app.startup, isPhone, cloud.look)}
       />
-      <Opening saying={books.busy} />
+      <ShelfNotices saying={books.busy} />
       {isNewBookOpen && (
         <NewBookSheet app={app} onCreate={arrival.onCreate} onClose={closeNewBook} />
       )}

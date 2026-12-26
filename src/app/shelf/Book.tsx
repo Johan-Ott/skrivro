@@ -10,7 +10,7 @@ import { useShelfCover } from "./useShelfCover.js";
 import { useRenameBook } from "./useRenameBook.js";
 import { retitleBook } from "../../project/projectFile.js";
 import { dayKey } from "../../project/stats.js";
-import { recordFailure } from "@llkit/errorLog.js";
+import { bookNotRenamed } from "./ShelfProblem.js";
 import { FavoriteStar, toggleFavorite, useShelfOrder } from "./shelfChoices.js";
 import { coverItem } from "./coverMenu.js";
 import { useLanding, type Arrival } from "./Arrival.js";
@@ -86,7 +86,7 @@ function removeItems({ book, onRemove, onRemoveEverywhere }: BookMenuProps) {
 
 // The shelf sees the new title when the folder watch notices project.json change.
 const renameOnDisk = (dir: string) => (title: string) =>
-  void retitleBook(platform.fileSystem, dir, title).catch(recordFailure("Byt namn på boken"));
+  void retitleBook(platform.fileSystem, dir, title).catch(bookNotRenamed);
 
 function BookMenu(props: BookMenuProps) {
   const { book, onChooseCover } = props;
