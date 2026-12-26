@@ -10,7 +10,7 @@ test("in Redigera the walk stands where the format row was, reads the editor's f
   await openExample(page);
   await page.getByRole("tablist", { name: "Steg" }).getByRole("tab", { name: "Redigera" }).click();
   const walk = page.getByRole("toolbar", { name: "Genomgång" });
-  await expect(walk).toContainText("Inget kvar att gå igenom");
+  await expect(walk).toContainText("Inga ändringar eller kommentarer här");
   await expect(page.getByRole("toolbar", { name: "Formatering" })).toBeHidden();
 
   const chooser = page.waitForEvent("filechooser");

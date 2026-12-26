@@ -1,6 +1,6 @@
 // What is shown in little room, and what may not lie over something else.
 import { expect, test, type Locator } from "@playwright/test";
-import { columnToggle, openExample, selectFirstWord } from "./helpers";
+import { columnToggle, editor, openExample, runCommand, selectFirstWord, treeRow } from "./helpers";
 
 const fits = (element: Locator) =>
   element.evaluate(
@@ -54,4 +54,31 @@ test("on a phone the search's filter chips are shown whole", async ({ page }) =>
   const filters = page.getByRole("group", { name: "Visa bara" });
   await expect(filters).toBeVisible();
   expect(await filters.evaluate((row) => row.scrollHeight <= row.clientHeight)).toBe(true);
+});
+
+test("a new chapter is named first, with its empty scene open in the editor", async ({ page }) => {
+  await openExample(page);
+
+  await runCommand(page, "Nytt kapitel");
+  await expect(page.locator(".sidebar input:focus")).toHaveValue("Nytt kapitel");
+  await page.keyboard.type("Slutet");
+  await page.keyboard.press("Enter");
+
+  await expect(treeRow(page, "2. Slutet")).toBeVisible();
+  await expect(editor(page)).not.toContainText("Brevet låg på köksbordet");
+  await editor(page).click();
+  await page.keyboard.type("Det tinade.");
+  await expect(editor(page)).toHaveText("Det tinade.");
+});
+
+test("the one menu holds what the logo's menu held", async ({ page }) => {
+  await openExample(page);
+  await expect(page.getByRole("button", { name: "Skrivro", exact: true })).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Meny", exact: true }).click();
+  await expect(page.getByRole("menuitem", { name: "Genrepaket…" })).toBeVisible();
+  await expect(page.getByRole("menuitem", { name: "Inställningar" })).toBeVisible();
+  await page.getByRole("menuitem", { name: "Hjälp" }).click();
+
+  await expect(page.getByRole("menuitem", { name: "Om Skrivro" })).toBeVisible();
 });

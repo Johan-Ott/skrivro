@@ -33,7 +33,7 @@ const SECTIONS: [string, string[]][] = [
         "Versioner: varje text sparas som en ny version vid större ändringar. Meny, Kopior och export, Versioner av den här texten.",
       ),
       t(
-        "Säkerhetskopior: hela boken kopieras när den öppnas och var halvtimme. De finns under Säkerhetskopior i menyn bakom logotypen, på telefonen under Meny, Kopior och export.",
+        "Säkerhetskopior: hela boken kopieras när den öppnas och var halvtimme. Meny, Kopior och export, Säkerhetskopior.",
       ),
       t("Synk: logga in med Google under Konto så finns böckerna på alla dina enheter."),
     ],
@@ -65,11 +65,7 @@ const SECTIONS: [string, string[]][] = [
   ],
   [
     t("Hittar du något fel?"),
-    [
-      t(
-        "Välj Skicka feedback i menyn bakom logotypen, på telefonen under Meny, Hjälp. Allt läses, och små saker är lika välkomna som stora.",
-      ),
-    ],
+    [t("Meny, Hjälp, Skicka feedback. Allt läses, och små saker är lika välkomna som stora.")],
   ],
 ];
 

@@ -59,7 +59,7 @@ function useWalk(app: AppState) {
 }
 
 function walkText(total: number, passed: number) {
-  if (total === 0) return t("Inget kvar att gå igenom");
+  if (total === 0) return t("Inga ändringar eller kommentarer här");
   const count = formatNumber(total);
   if (passed === 0) return t("{count} att gå igenom", { count });
   return t("{current} av {total}", { current: formatNumber(passed), total: count });

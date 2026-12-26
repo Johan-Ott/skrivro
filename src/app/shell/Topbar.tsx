@@ -1,4 +1,3 @@
-import logo from "../../assets/skrivro-logo.png";
 import { LookButton } from "../settingsPanel.js";
 import { RemoteBadge } from "../settings/RemoteControlRow.js";
 import { WindowControls } from "@llkit/shell/WindowControls.js";
@@ -27,8 +26,6 @@ export interface TopbarProps {
   today: Today;
   navigation: { canGoBack: boolean; canGoForward: boolean; back: () => void; forward: () => void };
   onMenu: (event: MouseEvent<HTMLElement>) => void;
-  /** The logo's menu: Skrivro itself, its settings and help. */
-  onProgramMenu: (event: MouseEvent<HTMLElement>) => void;
   onToggleSidebar: () => void;
   step: Step;
   onStep: (step: Step) => void;
@@ -41,13 +38,6 @@ export interface TopbarProps {
   /** The writer's picture, after Skriv and Publicera. */
   profile: ReactNode;
 }
-
-// The logo, leftmost, opens Skrivro's own menu; the one beside it holds the books.
-const BrandMenu = ({ onOpen }: { onOpen: (event: MouseEvent<HTMLElement>) => void }) => (
-  <button className="brand-button" aria-label={t("Skrivro")} title={t("Skrivro")} onClick={onOpen}>
-    <img className="brand-mark" src={logo} alt="" />
-  </button>
-);
 
 const STEPS: [Step, string, string][] = [
   ["skriv", t("Skriv"), t("Få ner texten, utan röda streck och kommentarer.")],
@@ -78,13 +68,10 @@ function ModeSwitch({ step, onStep, waiting }: Pick<TopbarProps, "step" | "onSte
   );
 }
 
-export function ShelfTopbar(
-  props: Pick<TopbarProps, "title" | "onMenu" | "onProgramMenu" | "profile">,
-) {
+export function ShelfTopbar(props: Pick<TopbarProps, "title" | "onMenu" | "profile">) {
   return (
     <header className="topbar" data-tauri-drag-region>
       <div className="topbar-start" data-tauri-drag-region>
-        <BrandMenu onOpen={props.onProgramMenu} />
         <IconButton label={t("Meny")} onClick={props.onMenu}>
           <MenuIcon />
         </IconButton>
@@ -119,7 +106,6 @@ function TopbarStart(props: TopbarProps) {
   const { navigation } = props;
   return (
     <div className="topbar-start" data-tauri-drag-region>
-      <BrandMenu onOpen={props.onProgramMenu} />
       <IconButton label={t("Meny")} onClick={props.onMenu}>
         <MenuIcon />
       </IconButton>

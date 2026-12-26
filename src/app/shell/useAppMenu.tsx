@@ -11,7 +11,7 @@ import { useEditorsFile } from "../review/RevisionImport.js";
 import { ABOUT_TAB, HELP_TAB } from "../settings/SettingsDialog.js";
 import type { Project } from "../useProject.js";
 import { useCommandKey } from "../shortcuts.js";
-import { appMenu, programMenu } from "./appMenu.js";
+import { appMenu } from "./appMenu.js";
 import { t } from "../../i18n/i18n.js";
 
 // Serie… is in the sidebar's book menu on a computer, and in the menu on a phone.
@@ -89,7 +89,7 @@ const useBookRename = (app: AppState, project: Project) =>
 type Dialogs = ReturnType<typeof useMenuDialogs>;
 type Shelf = ReturnType<typeof useShelfKeys>;
 
-// What the two menus can do with the open book.
+// What the menu can do with the open book.
 function menuActions(
   { app, project }: { app: AppState; project: Project },
   dialogs: Dialogs,
@@ -113,20 +113,18 @@ function menuActions(
   };
 }
 
-/** The open book's two menus, the logo's and the books', with the dialogs they open. */
+/** The open book's menu, with the dialogs it opens. */
 export function useAppMenu({ app, project }: { app: AppState; project: Project }) {
   const dialogs = useMenuDialogs({ app, project });
   const rename = useBookRename(app, project);
   const actions = menuActions({ app, project }, dialogs, useShelfKeys(app), rename.open);
   const menu = useMenuButton(t("Meny"), appMenu(actions));
-  const program = useMenuButton(t("Skrivro"), programMenu(actions));
   const layers = (
     <>
       {menu.menu}
-      {program.menu}
       {dialogs.layers}
       {rename.layer}
     </>
   );
-  return { openers: { onMenu: menu.open, onProgramMenu: program.open }, menu: layers };
+  return { onMenu: menu.open, menu: layers };
 }
