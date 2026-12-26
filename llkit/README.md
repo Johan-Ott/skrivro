@@ -12,7 +12,7 @@ What any llstudios app is built on. Skrivro is the first app on it.
 ## In it now
 
 - `store`, `useRootClass`, `tooltips`, `errorLog`, `thisComputer`, `i18n`
-- `controls` (Row, Switch, Choice, Dropdown, Dialog, CloseButton), `Menu`, `keys` (shortcuts,
+- `controls` (Row, Switch, Choice, Dropdown, Dialog, CloseButton), `Backdrop`, `Menu`, `keys` (shortcuts,
   Escape, G and a letter), `shortcutKeys`
 - `storage/`: the file system interface and its Tauri, Node and memory versions, atomic writes,
   autosave, save errors, key-value storage

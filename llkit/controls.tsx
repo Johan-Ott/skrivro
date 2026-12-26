@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { Backdrop } from "./Backdrop.js";
 import { useMenuButton } from "./Menu.js";
 import { useEscape } from "./keys.js";
 import { t } from "./i18n.js";
@@ -141,18 +142,17 @@ export function Dialog(props: {
   useEscape(props.onClose);
   // Drawn at the top of the page, so no panel it was opened from can cover it.
   return createPortal(
-    <div className="dialog-backdrop" onClick={props.onClose}>
+    <Backdrop onClose={props.onClose}>
       <div
         className={`dialog ${props.className ?? ""}`}
         role="dialog"
         aria-modal="true"
         aria-label={props.label}
-        onClick={(event) => event.stopPropagation()}
       >
         <span className="dialog-title">{props.label}</span>
         {props.children}
       </div>
-    </div>,
+    </Backdrop>,
     document.body,
   );
 }

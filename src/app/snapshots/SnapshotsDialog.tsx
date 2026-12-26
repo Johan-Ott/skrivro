@@ -5,6 +5,7 @@ import { countDocumentWords } from "../../manuscript/wordCount.js";
 import { plainText } from "../../manuscript/compare.js";
 import { diffWords } from "../../manuscript/wordDiff.js";
 import { snapshotWhen, type Snapshot } from "../../project/snapshots.js";
+import { Backdrop } from "@llkit/Backdrop.js";
 import { useEscape } from "@llkit/keys.js";
 import type { useSnapshots } from "./useSnapshots.js";
 import { t, formatNumber } from "../../i18n/i18n.js";
@@ -155,13 +156,12 @@ function SnapshotsDialog(props: SnapshotsDialogProps) {
   const { state } = props;
   useEscape(state.close);
   return (
-    <div className="dialog-backdrop" onClick={state.close}>
+    <Backdrop onClose={state.close}>
       <div
         className="dialog snapshots-dialog"
         role="dialog"
         aria-modal="true"
         aria-labelledby="snapshots-title"
-        onClick={(event) => event.stopPropagation()}
       >
         <div className="dialog-heading row">
           <span id="snapshots-title" className="dialog-title">
@@ -176,7 +176,7 @@ function SnapshotsDialog(props: SnapshotsDialogProps) {
           </div>
         </div>
       </div>
-    </div>
+    </Backdrop>
   );
 }
 
