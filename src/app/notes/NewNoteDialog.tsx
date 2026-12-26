@@ -8,6 +8,7 @@ import { TemplateChips } from "./TemplateChips.js";
 import { bookLanguage } from "../../project/bookLanguage.js";
 import { NameSuggestions } from "./NameSuggestions.js";
 import { Choice, DialogActions, Switch } from "@llkit/controls.js";
+import { Backdrop } from "@llkit/Backdrop.js";
 import { useEscape } from "@llkit/keys.js";
 import type { Project } from "../useProject.js";
 import type { NewNote } from "./useNoteActions.js";
@@ -200,13 +201,12 @@ export function NewNoteDialog(props: NewNoteDialogProps) {
   const note = { ...form.note, body: form.template?.body ?? null };
   const create = () => form.isReady && (props.onCreate(note, isInSeries), props.onClose());
   return (
-    <div className="dialog-backdrop" onClick={props.onClose}>
+    <Backdrop onClose={props.onClose}>
       <form
         className="dialog note-dialog"
         role="dialog"
         aria-modal="true"
         aria-label={t("Ny anteckning")}
-        onClick={(event) => event.stopPropagation()}
         onSubmit={(event) => (event.preventDefault(), create())}
       >
         <span className="dialog-title">{t("Ny anteckning")}</span>
@@ -216,6 +216,6 @@ export function NewNoteDialog(props: NewNoteDialogProps) {
         <NoteFields form={form} project={home} libraryDir={props.libraryDir} />
         <DialogActions isReady={form.isReady} onClose={props.onClose} />
       </form>
-    </div>
+    </Backdrop>
   );
 }

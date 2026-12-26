@@ -1,0 +1,66 @@
+import { expect, test, type Locator, type Page } from "@playwright/test";
+import { openExample } from "./helpers";
+
+test.beforeEach(async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 820 });
+  await openExample(page);
+});
+
+async function showShelf(page: Page) {
+  await page.getByRole("button", { name: "Meny", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Bokhylla" }).click();
+}
+
+async function openRename(page: Page) {
+  await showShelf(page);
+  await page.locator(".book").getByRole("button", { name: "Bokens meny" }).click();
+  await page.getByRole("menuitem", { name: "Byt namn…" }).click();
+  return page.getByRole("dialog", { name: "Byt namn på boken" });
+}
+
+async function openTitleQuestion(page: Page) {
+  await showShelf(page);
+  await page.getByRole("button", { name: "+ Ny bok" }).click();
+  for (let step = 0; step < 2; step++)
+    await page.getByRole("button", { name: "Fortsätt", exact: true }).click();
+  return page.getByPlaceholder("Arbetstitel duger");
+}
+
+/** Selects the field's text with the mouse, letting go at the window's left edge. */
+async function selectPastTheDialog(page: Page, field: Locator) {
+  const box = await field.boundingBox();
+  if (!box) throw new Error("The field is not shown.");
+  const middle = box.y + box.height / 2;
+  await page.mouse.move(box.x + 40, middle);
+  await page.mouse.down();
+  await page.mouse.move(5, middle, { steps: 5 });
+  await page.mouse.up();
+}
+
+test("selecting the title past the dialog's edge keeps Byt namn open", async ({ page }) => {
+  const dialog = await openRename(page);
+
+  await selectPastTheDialog(page, dialog.getByRole("textbox"));
+  await page.keyboard.type("Isen");
+  await dialog.getByRole("button", { name: "Byt namn" }).click();
+
+  await expect(page.locator(".book").first()).toContainText("Isen");
+});
+
+test("selecting the title past the book's edge keeps Ny bok and its answers", async ({ page }) => {
+  const title = await openTitleQuestion(page);
+  await title.fill("Isen");
+
+  await selectPastTheDialog(page, title);
+  await page.waitForTimeout(600);
+
+  await expect(title).toHaveValue("Isen");
+});
+
+test("a click outside still closes Byt namn", async ({ page }) => {
+  const dialog = await openRename(page);
+
+  await page.mouse.click(5, 400);
+
+  await expect(dialog).toBeHidden();
+});

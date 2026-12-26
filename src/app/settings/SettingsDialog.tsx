@@ -1,6 +1,7 @@
 import { CloseButton } from "@llkit/controls.js";
 import { fold } from "../palette/paletteSearch.js";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { Backdrop } from "@llkit/Backdrop.js";
 import { useEscape } from "@llkit/keys.js";
 import { useCommandKey } from "../shortcuts.js";
 import { AboutTab } from "./infoTabs.js";
@@ -109,13 +110,12 @@ function SettingsDialog(props: TabProps & { startTab: number; onClose: () => voi
   useEscape(props.onClose);
   const [title, Content] = TABS[tab] ?? TABS[0] ?? ["", () => null];
   return (
-    <div className="dialog-backdrop" onClick={props.onClose}>
+    <Backdrop onClose={props.onClose}>
       <div
         className="settings-dialog"
         role="dialog"
         aria-modal="true"
         aria-label={t("Inställningar")}
-        onClick={(event) => event.stopPropagation()}
       >
         <TabList tab={tab} onPick={setTab} query={query} onQuery={setQuery} />
         <div className="settings-content">
@@ -126,7 +126,7 @@ function SettingsDialog(props: TabProps & { startTab: number; onClose: () => voi
           {query ? <Found {...props} query={query} /> : <Content {...props} />}
         </div>
       </div>
-    </div>
+    </Backdrop>
   );
 }
 

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { projectGoals } from "../../project/progress.js";
+import { Backdrop } from "@llkit/Backdrop.js";
 import { useEscape } from "@llkit/keys.js";
 import { t } from "../../i18n/i18n.js";
 
@@ -81,13 +82,12 @@ export function GoalsDialog({ fields, onSave, onClose }: GoalsDialogProps) {
     onClose();
   };
   return (
-    <div className="dialog-backdrop" onClick={onClose}>
+    <Backdrop onClose={onClose}>
       <div
         className="dialog goals-dialog"
         role="dialog"
         aria-modal="true"
         aria-label={t("Mål för projektet")}
-        onClick={(event) => event.stopPropagation()}
       >
         <span className="dialog-title">{t("Mål för projektet")}</span>
         <GoalFields form={form} onChange={setForm} />
@@ -98,6 +98,6 @@ export function GoalsDialog({ fields, onSave, onClose }: GoalsDialogProps) {
           <SaveButton form={form} onSave={save} />
         </div>
       </div>
-    </div>
+    </Backdrop>
   );
 }
