@@ -26,6 +26,7 @@ const environment = { ...process.env, ANDROID_HOME: sdk, NDK_HOME: ndk };
 const testKey = join(homedir(), ".android", "debug.keystore");
 const releaseKey = join(homedir(), ".penna", "penna-release.jks");
 const releasePass = join(homedir(), ".penna", "penna-release.pass");
+const hasReleaseKey = existsSync(releaseKey) && existsSync(releasePass);
 // src-tauri/gen is not in git, so our Kotlin files, icons and the sign-in library are added on
 // every build.
 const android = "src-tauri/gen/android/app";
@@ -55,7 +56,7 @@ function step(title, command, args) {
   execFileSync(command, args, { stdio: "inherit", env: environment, shell: true });
 }
 
-if (!existsSync(testKey)) {
+if (!hasReleaseKey && !existsSync(testKey)) {
   process.stderr.write(
     "Androids testnyckel saknas. Öppna Android Studio en gång, så skapas den.\n",
   );
@@ -90,7 +91,7 @@ if (process.argv.includes("--emulator")) {
 // `npm run build:android -- --play`: out/Skrivro.aab for Google Play, signed with the same key as
 // the APK, so a phone can move between Play and the website's file.
 if (process.argv.includes("--play")) {
-  if (!existsSync(releaseKey) || !existsSync(releasePass)) {
+  if (!hasReleaseKey) {
     process.stderr.write("Nyckeln saknas i ~/.penna: Play får aldrig testnyckeln.\n");
     process.exit(1);
   }
@@ -120,7 +121,6 @@ mkdirSync("out", { recursive: true });
 step("Filen packas för Android", join(buildTools, "zipalign"), [
   `-f -p 4 ${join(built, "app-universal-release-unsigned.apk")} ${aligned}`,
 ]);
-const hasReleaseKey = existsSync(releaseKey) && existsSync(releasePass);
 const key = hasReleaseKey
   ? `--ks ${releaseKey} --ks-pass file:${releasePass}`
   : `--ks ${testKey} --ks-pass pass:android`;

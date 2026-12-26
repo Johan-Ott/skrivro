@@ -1,0 +1,71 @@
+# Skrivro.apk for phones. A release signs it with Skrivro's own key and refuses any other, since a
+# phone never installs an update signed with another key. Every other run uses a throwaway key.
+name: android
+on:
+  workflow_call:
+    inputs:
+      isRelease: { type: boolean, required: true }
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/workflows/android.yml"
+      - "scripts/build-android.mjs"
+      - "src-tauri/android/**"
+permissions:
+  contents: read
+env:
+  # Skrivro's own certificate, as in every published APK: apksigner verify --print-certs.
+  CERTIFICATE: 34ca454959d9e12c0ce4b73d2b6ff518961d679ad7fe415cb5410c7918d2eda2
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: dtolnay/rust-toolchain@stable
+        with: { targets: aarch64-linux-android }
+      - run: npm ci
+      - name: Skrivro's own key
+        if: inputs.isRelease
+        env:
+          KEY: ${{ secrets.SKRIVRO_ANDROID_KEY }}
+          PASSWORD: ${{ secrets.SKRIVRO_ANDROID_KEY_PASSWORD }}
+        run: |
+          mkdir -m 700 ~/.penna
+          printf '%s' "$KEY" | base64 --decode > ~/.penna/penna-release.jks
+          printf '%s' "$PASSWORD" > ~/.penna/penna-release.pass
+      - name: A throwaway key
+        if: ${{ !inputs.isRelease }}
+        run: |
+          mkdir -p ~/.android
+          test -f ~/.android/debug.keystore || keytool -genkeypair \
+            -keystore ~/.android/debug.keystore -storepass android -keypass android \
+            -alias androiddebugkey -dname "CN=Android Debug" -keyalg RSA -validity 30
+      - run: npm run build:android
+      - name: Check the file
+        run: |
+          tools="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          version=$(jq -r .version src-tauri/tauri.conf.json)
+          "$tools/aapt2" dump badging out/Skrivro.apk > badging.txt
+          grep -v "^application-label-" badging.txt
+          grep -qF "package: name='se.skrivro.app'" badging.txt
+          grep -qF "versionName='$version'" badging.txt
+          "$tools/apksigner" verify --print-certs out/Skrivro.apk | tee certificate.txt
+      - name: Check that a release has Skrivro's own key
+        if: inputs.isRelease
+        run: |
+          grep -qF "certificate SHA-256 digest: $CERTIFICATE" certificate.txt || {
+            echo "::error::The APK has another key, and phones would refuse the update."
+            exit 1
+          }
+      # Only a release's file is kept: one with a throwaway key must never reach a phone.
+      - uses: actions/upload-artifact@v4
+        if: inputs.isRelease
+        with:
+          name: Skrivro-android
+          path: out/Skrivro.apk
+          if-no-files-found: error

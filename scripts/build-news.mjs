@@ -174,9 +174,17 @@ ${board(columns, news, text)}
 `;
 
 // `--notes [0.4.2]`: the release text instead, the lines the app shows before and after an update.
+// A version asked for by name must have its news, or the release would be published without them.
 const notesAt = process.argv.indexOf("--notes");
 if (notesAt !== -1) {
-  const news = await latestNews(process.argv[notesAt + 1]);
+  const wanted = process.argv[notesAt + 1];
+  const news = await latestNews(wanted);
+  if (wanted && news.items.length === 0) {
+    process.stderr.write(
+      `Milstolpen ${wanted} saknar stängda issues. Lägg nyheterna där och kör release igen.\n`,
+    );
+    process.exit(1);
+  }
   const list = (lang) => news.items.map((title) => `- ${inLanguage(title, lang)}`).join("\n");
   const download = "**Windows:** Skrivro-setup.exe · **Android:** Skrivro.apk";
   process.stdout.write(`### Nytt\n${list("sv")}\n\n### New\n${list("en")}\n\n${download}\n`);

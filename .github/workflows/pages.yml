@@ -1,5 +1,6 @@
 # The website in site/ on GitHub Pages, with Nytt i Skrivro made from the issues. Published by hand
 # under Actions, and once more each time a release is published, so the board and version match.
+# Pages only takes main, not a release's tag, so a release starts this again on main.
 name: pages
 
 on:
@@ -18,7 +19,17 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  restart:
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - run: gh workflow run pages.yml --ref main --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}
   deploy:
+    if: github.event_name != 'release'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

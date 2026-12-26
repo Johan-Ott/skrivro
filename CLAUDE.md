@@ -305,12 +305,15 @@ Run `npm run check` before saying a task is done. A Stop hook runs it too and bl
 ## Releasing
 
 - `npm run version -- 1.0.3` sets the version in package.json, tauri.conf.json and Cargo.toml.
-  Commit, tag `v1.0.3` and push: `.github/workflows/release.yml` builds Windows with
-  `tauri.release.conf.json` (bundling and updater files on) into a draft GitHub release. The
-  matrix has no macOS runner: an unsigned Mac app does not open, so macOS waits for an Apple
-  Developer account (docs/release.md).
+  Merging that to main is the release, so never merge it without Johan's yes. No tag is pushed by
+  hand: `.github/workflows/release.yml` builds Windows with `tauri.release.conf.json` (bundling and
+  updater files on), Android (`android.yml`) and the Store package, checks the draft
+  (`scripts/check-release.mjs`), then publishes it, which makes the tag, and rebuilds the website.
+  The news comes from closed issues in the milestone named after the version; without them it stops.
+  Without the secret `SKRIVRO_ANDROID_KEY` it stays a draft that needs the APK by hand. macOS waits
+  for an Apple Developer account: an unsigned Mac app does not open (docs/release.md).
 - Writers with Skrivro from the Microsoft Store get a version only when its package is uploaded in
-  Partner Center: `.github/workflows/store.yml` builds it for every tag, and that build
+  Partner Center: `.github/workflows/store.yml` builds it in every release, and that build
   (`__STORE__`) never looks for updates.
 - Publishing the draft makes its `latest.json` the newest; the app asks for it at start and every six
   hours, or after ten minutes when it could not (`llkit/updates.ts`, `UpdateNotice.tsx`). A computer

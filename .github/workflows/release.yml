@@ -1,22 +1,76 @@
-# A tag like v1.0.3 builds the Windows installer and a draft GitHub release with latest.json,
-# which the app's updater reads once the release is published. macOS waits for an Apple
-# Developer account: an unsigned Mac app does not open; add it back to the matrix then.
+# Merging a new version number to main (`npm run version -- 1.0.3`) releases it: Windows, Android
+# and the Store package are built, checked and published together. A version already published is
+# left alone. Without the Android key as a secret the release stays a draft for the APK by hand.
+# macOS waits for an Apple Developer account: an unsigned Mac app does not open.
 name: release
 on:
   push:
-    tags: ["v*"]
+    branches: [main]
+    paths: ["src-tauri/tauri.conf.json"]
+  # The same again, for a release that failed: it builds the version that main has now.
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: release
 jobs:
-  release:
+  version:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # Drafts are only listed for someone who can write.
+      issues: read
+    outputs:
+      isNew: ${{ steps.version.outputs.isNew }}
+      version: ${{ steps.version.outputs.version }}
+      tag: v${{ steps.version.outputs.version }}
+      hasAndroidKey: ${{ steps.version.outputs.hasAndroidKey }}
+      notes: ${{ steps.notes.outputs.body }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: version
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ANDROID_KEY: ${{ secrets.SKRIVRO_ANDROID_KEY }}
+        run: |
+          version=$(jq -r .version src-tauri/tauri.conf.json)
+          published=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+            --jq ".[] | select(.draft | not) | .tag_name")
+          isNew=true
+          if grep -qxF "v$version" <<< "$published"; then
+            isNew=false
+            echo "::notice::Skrivro $version is already published, so nothing is released."
+          fi
+          hasAndroidKey=false
+          if test -n "$ANDROID_KEY"; then hasAndroidKey=true; fi
+          {
+            echo "version=$version"
+            echo "isNew=$isNew"
+            echo "hasAndroidKey=$hasAndroidKey"
+          } >> "$GITHUB_OUTPUT"
+      # The release text from the version's own milestone, which the app shows before the update.
+      # A milestone without closed issues stops the release here, before anything is built.
+      - id: notes
+        if: steps.version.outputs.isNew == 'true'
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          node scripts/build-news.mjs --notes "$VERSION" > notes.md
+          {
+            echo "body<<END_OF_NOTES"
+            cat notes.md
+            echo "END_OF_NOTES"
+          } >> "$GITHUB_OUTPUT"
+
+  windows:
+    needs: version
+    if: needs.version.outputs.isNew == 'true'
+    runs-on: windows-latest
     permissions:
       contents: write
-      issues: read
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - platform: windows-latest
-            args: ""
-    runs-on: ${{ matrix.platform }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -24,19 +78,6 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - run: npm ci
       - run: npm run check
-      # The release text from the newest milestone's closed issues, which the app shows the
-      # writer before the update and the first time the new version opens.
-      - id: notes
-        shell: bash
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          echo "name=Skrivro ${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
-          {
-            echo "body<<END_OF_NOTES"
-            node scripts/build-news.mjs --notes
-            echo "END_OF_NOTES"
-          } >> "$GITHUB_OUTPUT"
       - uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -44,17 +85,71 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
           VITE_GOOGLE_COMPUTER_SECRET: ${{ secrets.VITE_GOOGLE_COMPUTER_SECRET }}
         with:
-          tagName: ${{ github.ref_name }}
-          releaseName: ${{ steps.notes.outputs.name }}
-          releaseBody: ${{ steps.notes.outputs.body }}
+          tagName: ${{ needs.version.outputs.tag }}
+          releaseName: Skrivro ${{ needs.version.outputs.version }}
+          releaseBody: ${{ needs.version.outputs.notes }}
+          releaseCommitish: ${{ github.sha }}
           releaseDraft: true
           includeUpdaterJson: true
-          args: ${{ matrix.args }} --config src-tauri/tauri.release.conf.json
+          args: --config src-tauri/tauri.release.conf.json
       # The same installer under a name that never changes, so the website can link straight to
       # releases/latest/download/Skrivro-setup.exe and the file downloads without a GitHub page.
       - shell: bash
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.version.outputs.tag }}
         run: |
           cp src-tauri/target/release/bundle/nsis/Skrivro_*_x64-setup.exe Skrivro-setup.exe
-          gh release upload "${{ github.ref_name }}" Skrivro-setup.exe --clobber
+          gh release upload "$TAG" Skrivro-setup.exe --clobber
+
+  android:
+    needs: version
+    if: needs.version.outputs.isNew == 'true' && needs.version.outputs.hasAndroidKey == 'true'
+    uses: ./.github/workflows/android.yml
+    with: { isRelease: true }
+    secrets: inherit
+
+  store:
+    needs: version
+    if: needs.version.outputs.isNew == 'true'
+    uses: ./.github/workflows/store.yml
+    secrets: inherit
+
+  # Runs only when every build above succeeded, so a half-made release never reaches a writer.
+  publish:
+    needs: [version, windows, android, store]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ needs.version.outputs.tag }}
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: Skrivro-android }
+      - run: gh release upload "$TAG" Skrivro.apk --clobber
+      - name: Check that the draft is whole
+        run: |
+          gh release view "$TAG" --json assets > assets.json
+          gh release download "$TAG" --pattern latest.json
+          node scripts/check-release.mjs "$VERSION" assets.json latest.json
+      - name: Publish
+        env:
+          NOTES: ${{ needs.version.outputs.notes }}
+        run: |
+          gh release edit "$TAG" --target "$GITHUB_SHA" --notes "$NOTES" --draft=false --latest
+      # A release published with the workflow's own token starts no other workflow by itself.
+      - run: gh workflow run pages.yml --ref main
+      - run: |
+          echo "Skrivro $VERSION är släppt. Kvar för hand: ladda upp Skrivro-store (under Artifacts här) i Partner Center." >> "$GITHUB_STEP_SUMMARY"
+
+  draft:
+    needs: [version, windows, store]
+    if: needs.version.outputs.hasAndroidKey == 'false'
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "Utkastet är klart men inte släppt: SKRIVRO_ANDROID_KEY saknas. Bygg APK:n på datorn, lägg den på utkastet och publicera (docs/release.md)." >> "$GITHUB_STEP_SUMMARY"

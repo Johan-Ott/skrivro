@@ -21,6 +21,6 @@ replaceIn("src-tauri/Cargo.toml", /^version = "[^"]*"/m, `version = "${version}"
 replaceIn("src-tauri/Cargo.lock", /(name = "skrivro"\nversion = )"[^"]*"/, `$1"${version}"`);
 
 process.stdout.write(
-  `Skrivro ${version}. Släpp den med:\n` +
-    `  git commit -am "Skrivro ${version}" && git tag v${version} && git push --follow-tags\n`,
+  `Skrivro ${version}. När ändringen slås ihop till main släpper GitHub versionen.\n` +
+    `Nyheterna ska ligga i milstolpen ${version} som stängda issues innan dess.\n`,
 );
