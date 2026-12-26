@@ -98,7 +98,7 @@ function findingActions(parts: StepParts) {
   const { project } = parts;
   return {
     position: (query: SearchQuery, open: EditorState | null) => positionAcross(parts, query, open),
-    step: (query: SearchQuery, isBackwards: boolean) => void stepAcross(parts, query, isBackwards),
+    step: (query: SearchQuery, isBackwards: boolean) => stepAcross(parts, query, isBackwards),
     hits: (query: SearchQuery, open: EditorState | null) =>
       project
         ? sceneHits(project, searchIds(project, parts.only), (id) => parts.stateOf(id, open), query)

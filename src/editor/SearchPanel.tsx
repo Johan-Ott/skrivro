@@ -7,7 +7,7 @@ import {
   SearchQuery,
 } from "prosemirror-search";
 import type { Command, EditorState } from "prosemirror-state";
-import { useEffect, useMemo, useState, type KeyboardEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import {
   applyQuery,
   replaceChosenOrNext,
@@ -55,8 +55,23 @@ function useSearchQuery(props: SearchPanelProps) {
 
 export type SearchQueryState = ReturnType<typeof useSearchQuery>;
 
+// Until the next scene is open, a second click would replace in the scene being left.
+function useReplaceAcross(run: SearchPanelProps["run"]) {
+  const isMovingOn = useRef(false);
+  return (scope: ManuscriptScope, query: SearchQuery) => {
+    if (isMovingOn.current) return;
+    run(replaceChosenOrNext, false);
+    isMovingOn.current = true;
+    void scope.step(query, false).finally(() => (isMovingOn.current = false));
+  };
+}
+
 // The rows below need not know whether one scene or the whole manuscript is searched.
-function searchActions(props: SearchPanelProps, query: SearchQuery) {
+function searchActions(
+  props: SearchPanelProps,
+  query: SearchQuery,
+  replaceAcross: ReturnType<typeof useReplaceAcross>,
+) {
   const { run, editorState } = props;
   const scope = props.manuscript?.isOn ? props.manuscript : null;
   if (!scope) {
@@ -73,11 +88,8 @@ function searchActions(props: SearchPanelProps, query: SearchQuery) {
   }
   return {
     position: () => scope.position(query, editorState),
-    step: (isBackwards: boolean) => scope.step(query, isBackwards),
-    replaceOne: () => {
-      run(replaceChosenOrNext, false);
-      scope.step(query, false);
-    },
+    step: (isBackwards: boolean) => void scope.step(query, isBackwards),
+    replaceOne: () => replaceAcross(scope, query),
     replaceEvery: () => scope.replaceAll(query),
   };
 }
@@ -176,7 +188,7 @@ function SearchOptions(props: {
 
 export function SearchPanel(props: SearchPanelProps) {
   const query = useSearchQuery(props);
-  const actions = searchActions(props, query.query);
+  const actions = searchActions(props, query.query, useReplaceAcross(props.run));
   const onSearchKey = (event: KeyboardEvent) => {
     if (event.key === "Escape") {
       event.preventDefault();
