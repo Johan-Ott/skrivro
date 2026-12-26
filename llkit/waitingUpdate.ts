@@ -17,6 +17,14 @@ export function takeWaiting() {
   return isWaiting;
 }
 
+/** Whether an earlier run left an update. A reload, as when the language is changed, belongs to
+ * the same run and must not restart the app. */
+export function isLeftFromLastRun(session: Pick<Storage, "getItem" | "setItem">) {
+  const isReload = session.getItem(key()) !== null;
+  session.setItem(key(), "started");
+  return !isReload && takeWaiting();
+}
+
 const TOUCHES = ["keydown", "pointerdown"] as const;
 
 /** Listens from now on; the answer says whether the writer has pressed or clicked anything. */

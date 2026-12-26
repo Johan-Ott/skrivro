@@ -1,6 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 import { provideAppName } from "../llkit/appInfo";
-import { keepWaiting, listenForTouch, takeWaiting } from "../llkit/waitingUpdate";
+import {
+  isLeftFromLastRun,
+  keepWaiting,
+  listenForTouch,
+  takeWaiting,
+} from "../llkit/waitingUpdate";
 
 provideAppName("Skrivro");
 
@@ -19,6 +24,21 @@ describe("an update the last run did not install", () => {
 
     expect(takeWaiting()).toBe(true);
     expect(takeWaiting()).toBe(false);
+  });
+
+  it("is not one from this run after a reload", () => {
+    const session = new Map<string, string>();
+    const storage = {
+      getItem: (key: string) => session.get(key) ?? null,
+      setItem: (key: string, value: string) => void session.set(key, value),
+    };
+
+    expect(isLeftFromLastRun(storage)).toBe(false);
+    keepWaiting("2.0.0");
+    expect(isLeftFromLastRun(storage)).toBe(false);
+
+    session.clear();
+    expect(isLeftFromLastRun(storage)).toBe(true);
   });
 
   it("waits when the writer has begun", () => {

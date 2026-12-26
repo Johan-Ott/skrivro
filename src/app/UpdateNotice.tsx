@@ -9,7 +9,7 @@ import {
   useUpdates,
 } from "@llkit/updates.js";
 import { keepNotes } from "@llkit/releaseNotes.js";
-import { listenForTouch, takeWaiting } from "@llkit/waitingUpdate.js";
+import { isLeftFromLastRun, listenForTouch } from "@llkit/waitingUpdate.js";
 import { t } from "../i18n/i18n.js";
 import type { AppUpdate } from "./platform.js";
 import { flushAllSaves, saveGuard } from "./saveGuard.js";
@@ -45,14 +45,14 @@ function useInstallOnClose(isReady: boolean) {
 }
 
 // Read as Skrivro starts, before this run finds its own update.
-const isLeftFromLastRun = takeWaiting();
+const isLeft = isLeftFromLastRun(window.sessionStorage);
 const isTouched = listenForTouch(window);
 
 // The last run never got to install its update, as when the computer was shut down. It is
 // installed now, unless the writer has already begun.
 function useInstallAtStart(update: AppUpdate | null, isReady: boolean) {
   useEffect(() => {
-    if (!update || !isReady || !isLeftFromLastRun || isTouched()) return;
+    if (!update || !isReady || !isLeft || isTouched()) return;
     void flushAllSaves().then((isSaved) => (isSaved ? installNow(update) : false));
   }, [update, isReady]);
 }
