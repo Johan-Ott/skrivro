@@ -6,7 +6,7 @@ import { checkForUpdates, dismissUpdates, useUpdates } from "@llkit/updates.js";
 import { Dialog } from "@llkit/controls.js";
 import { keepNotes } from "@llkit/releaseNotes.js";
 import { t } from "../i18n/i18n.js";
-import { Changes, useChangesSince, WhatsNew } from "./WhatsNew.js";
+import { Changes, NewsLayer, useChangesSince } from "./WhatsNew.js";
 
 // At the start and then every six hours, as long as Skrivro is open.
 const EVERY = 6 * 60 * 60 * 1000;
@@ -90,19 +90,20 @@ function IsLatest() {
   );
 }
 
-/** A newer Skrivro, offered quietly; when asked for by hand, that this is the newest; and after an
- *  update, what is new. */
+/** A newer Skrivro, offered quietly; when asked for by hand, that this is the newest. */
 function VersionNotice({ session }: { session: SceneSession }) {
   useRegularChecks();
   const { update, isLatest } = useUpdates();
   if (update) return <NewVersion update={update} session={session} />;
-  return isLatest ? <IsLatest /> : <WhatsNew />;
+  return isLatest ? <IsLatest /> : null;
 }
 
-/** What Skrivro says at start: a new version, what is new, or an offer to report a crash. */
+/** What Skrivro says at start: a new version, or an offer to report a crash. What is new waits
+ *  behind its icon in the top bar. */
 export const UpdateNotice = ({ session }: { session: SceneSession }) => (
   <>
     <VersionNotice session={session} />
+    <NewsLayer />
     <CrashOffer />
   </>
 );

@@ -4712,7 +4712,11 @@ html.welcome-shown body {
 }
 
 /* An update's changes, before it is installed and the first time it opens. */
+/* Scrolls when many versions are told at once, so the buttons under it stay in the window. */
+
 .release-changes {
+  max-height: calc(100vh - 260px);
+  overflow-y: auto;
   margin: 4px 0 16px;
   padding-left: 20px;
   line-height: 1.55;

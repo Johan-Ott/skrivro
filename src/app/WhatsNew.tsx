@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { browserStorage } from "@llkit/storage/browserStorage.js";
 import { Dialog } from "@llkit/controls.js";
+import { createStore } from "@llkit/store.js";
 import { changesIn, changesSince, keptNotes, type Release } from "@llkit/releaseNotes.js";
 import { useFeedbackDialog } from "@llkit/feedback/FeedbackDialog.js";
 import { platform } from "./platform.js";
@@ -9,21 +10,28 @@ import { newsPage } from "./settings/helpTab.js";
 
 const RELEASES = "https://api.github.com/repos/Johan-Ott/skrivro/releases?per_page=30";
 
+export const newsLabel = () => t("Nytt i Skrivro {version}", { version: __APP_VERSION__ });
+
+// Between a version and itself there is nothing, so then the version's own notes are shown.
+function changesBetween(releases: Release[], from: string, to: string) {
+  if (from !== to) return changesSince(releases, from, to);
+  return changesIn(releases.find((release) => release.tag_name === `v${to}`)?.body ?? "");
+}
+
 /** What is new after `from` up to `to`, from every release between them; the notes at hand
  * until they are read, and when there is no network. */
-export function useChangesSince(from: string | null, to: string, notes: string, isWanted = true) {
+export function useChangesSince(from: string, to: string, notes: string) {
   const [changes, setChanges] = useState(() => changesIn(notes));
   useEffect(() => {
-    if (!isWanted || from === null) return;
     void platform
       .webFetch(RELEASES)
       .then((response) => (response.ok ? response.json() : null))
       .then((found: Release[] | null) => {
-        const since = found ? changesSince(found, from, to) : [];
+        const since = found ? changesBetween(found, from, to) : [];
         if (since.length > 0) setChanges(since);
       })
       .catch(() => undefined);
-  }, [from, to, isWanted]);
+  }, [from, to]);
   return changes;
 }
 
@@ -41,38 +49,52 @@ export function Changes({ changes }: { changes: string[] }) {
 
 const SEEN = "skrivro.seenVersion";
 
-// Read once when Skrivro starts: a fresh install has nothing to tell, an update does.
-const updatedFrom = browserStorage().getItem(SEEN);
-browserStorage().setItem(SEEN, __APP_VERSION__);
-const isJustUpdated = updatedFrom !== null && updatedFrom !== __APP_VERSION__;
+// The version whose news the writer last opened, as it was when Skrivro started. A fresh install
+// has nothing to tell, so its own version counts as seen.
+const seenAtStart = browserStorage().getItem(SEEN) ?? __APP_VERSION__;
+browserStorage().setItem(SEEN, seenAtStart);
 
-/** The first time a new version opens: what is new since the last one, and a way to say what
- * you think. */
-export function WhatsNew() {
-  const [isShown, setShown] = useState(isJustUpdated);
-  const changes = useChangesSince(
-    updatedFrom,
-    __APP_VERSION__,
-    keptNotes(__APP_VERSION__),
-    isShown,
-  );
-  const feedback = useFeedbackDialog();
-  const close = () => setShown(false);
-  if (!isShown) return feedback.layer;
+const isOpen = createStore(false);
+const isUnread = createStore(seenAtStart !== __APP_VERSION__);
+
+/** Whether an update brought news the writer has not opened yet. */
+export const useHasNews = () => isUnread.use();
+
+/** Nytt i Skrivro, from the top bar or the phone's menu. It never opens by itself. */
+export function openNews() {
+  browserStorage().setItem(SEEN, __APP_VERSION__);
+  isUnread.set(false);
+  isOpen.set(true);
+}
+
+function NewsDialog(props: { onClose: () => void; onFeedback: () => void }) {
+  const changes = useChangesSince(seenAtStart, __APP_VERSION__, keptNotes(__APP_VERSION__));
   return (
-    <Dialog label={t("Nytt i Skrivro {version}", { version: __APP_VERSION__ })} onClose={close}>
+    <Dialog label={newsLabel()} onClose={props.onClose}>
       <Changes changes={changes} />
       <button className="link-button" onClick={() => void platform.openLink(newsPage())}>
         {t("Se allt som är nytt och vad som kommer")}
       </button>
       <div className="dialog-actions">
-        <button className="button ghost" onClick={() => (close(), feedback.open())}>
+        <button className="button ghost" onClick={props.onFeedback}>
           {t("Tyck till")}
         </button>
-        <button className="button primary" onClick={close}>
-          {t("Börja skriva")}
+        <button className="button primary" onClick={props.onClose}>
+          {t("Stäng")}
         </button>
       </div>
     </Dialog>
+  );
+}
+
+/** What is new since the news was last opened, and a way to say what you think. */
+export function NewsLayer() {
+  const feedback = useFeedbackDialog();
+  const close = () => isOpen.set(false);
+  return (
+    <>
+      {isOpen.use() && <NewsDialog onClose={close} onFeedback={() => (close(), feedback.open())} />}
+      {feedback.layer}
+    </>
   );
 }
