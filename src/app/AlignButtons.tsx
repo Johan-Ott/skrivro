@@ -1,34 +1,11 @@
 import type { Command, EditorState } from "prosemirror-state";
 import type { ReactNode } from "react";
+import type { MenuItem } from "@llkit/Menu.js";
 import { currentStyle, setStyle } from "../editor/commands.js";
 import { Icon } from "./shell/icons.js";
 import { t } from "../i18n/i18n.js";
 
 type Run = (command: Command) => void;
-
-const AlignLeftIcon = () => (
-  <Icon size={16}>
-    <path d="M4 7h16" />
-    <path d="M4 12h10" />
-    <path d="M4 17h14" />
-  </Icon>
-);
-
-const AlignCenterIcon = () => (
-  <Icon size={16}>
-    <path d="M4 7h16" />
-    <path d="M7 12h10" />
-    <path d="M5 17h14" />
-  </Icon>
-);
-
-const AlignRightIcon = () => (
-  <Icon size={16}>
-    <path d="M4 7h16" />
-    <path d="M10 12h10" />
-    <path d="M6 17h14" />
-  </Icon>
-);
 
 const BulletIcon = () => (
   <Icon size={16}>
@@ -51,28 +28,17 @@ const NumberedIcon = () => (
   </Icon>
 );
 
-const IndentIcon = () => (
-  <Icon size={16}>
-    <path d="M4 6h16" />
-    <path d="M11 10h9" />
-    <path d="M11 14h9" />
-    <path d="M4 18h16" />
-    <path d="m4 9.5 3 2.5-3 2.5" />
-  </Icon>
-);
-
 // Each a style around the paragraphs: chosen again, the paragraphs are plain text once more.
-const BLOCK_STYLES: ["punktlista" | "numrerad" | "indrag", string, ReactNode][] = [
+const LISTS: ["punktlista" | "numrerad", string, ReactNode][] = [
   ["punktlista", t("Punktlista"), <BulletIcon key="p" />],
   ["numrerad", t("Numrerad lista"), <NumberedIcon key="n" />],
-  ["indrag", t("Indrag"), <IndentIcon key="i" />],
 ];
 
 // Vänster, centrerat and höger are the styles of those names; vänster leaves any other style be.
-const ALIGNMENTS: ["vanster" | "centrerat" | "hoger", string, ReactNode][] = [
-  ["vanster", t("Vänsterställt"), <AlignLeftIcon key="v" />],
-  ["centrerat", t("Centrerat"), <AlignCenterIcon key="c" />],
-  ["hoger", t("Högerställt"), <AlignRightIcon key="h" />],
+const ALIGNMENTS: ["vanster" | "centrerat" | "hoger", string][] = [
+  ["vanster", t("Vänsterställt")],
+  ["centrerat", t("Centrerat")],
+  ["hoger", t("Högerställt")],
 ];
 
 const currentOf = (editorState: EditorState | null) =>
@@ -86,56 +52,49 @@ function align(current: string, choice: string, run: Run) {
   if (current === "centrerat" || current === "hoger") run(setStyle("brodtext"));
 }
 
-/** Justering and the lists as rows of a menu, for the format row's ⋯ in a narrow window. */
-export function blockMenuItems(editorState: EditorState | null, run: Run) {
+const toggleStyle = (current: string, style: "punktlista" | "numrerad" | "indrag", run: Run) =>
+  run(setStyle(current === style ? "brodtext" : style));
+
+/** The lists as rows of a menu, for the format row's ⋯ in a narrow window. */
+export function listMenuItems(editorState: EditorState | null, run: Run): MenuItem[] {
   const current = currentOf(editorState);
-  return [
-    ...ALIGNMENTS.map(([choice, label]) => ({
-      label,
-      isChecked: isAligned(current, choice),
-      onSelect: () => align(current, choice, run),
-    })),
-    ...BLOCK_STYLES.map(([choice, label], index) => ({
-      label,
-      isChecked: current === choice,
-      separatorBefore: index === 0,
-      onSelect: () => run(setStyle(current === choice ? "brodtext" : choice)),
-    })),
-  ];
+  return LISTS.map(([choice, label]) => ({
+    label,
+    isChecked: current === choice,
+    onSelect: () => toggleStyle(current, choice, run),
+  }));
 }
 
-export function AlignButtons({ editorState, run }: { editorState: EditorState | null; run: Run }) {
+/** Justering and Indrag, which are always in the format row's ⋯. */
+export function alignMenuItems(editorState: EditorState | null, run: Run): MenuItem[] {
   const current = currentOf(editorState);
-  return (
-    <span className="bar-group" role="group" aria-label={t("Justering")}>
-      {ALIGNMENTS.map(([choice, label, icon]) => (
-        <button
-          key={choice}
-          className="icon-button"
-          aria-label={label}
-          title={label}
-          aria-pressed={isAligned(current, choice)}
-          onClick={() => align(current, choice, run)}
-        >
-          {icon}
-        </button>
-      ))}
-    </span>
-  );
+  const alignments = ALIGNMENTS.map(([choice, label]) => ({
+    label,
+    isChecked: isAligned(current, choice),
+    onSelect: () => align(current, choice, run),
+  }));
+  return [
+    { label: t("Justering"), submenu: alignments },
+    {
+      label: t("Indrag"),
+      isChecked: current === "indrag",
+      onSelect: () => toggleStyle(current, "indrag", run),
+    },
+  ];
 }
 
 export function ListButtons({ editorState, run }: { editorState: EditorState | null; run: Run }) {
   const current = currentOf(editorState);
   return (
     <span className="bar-group" role="group" aria-label={t("Listor")}>
-      {BLOCK_STYLES.map(([choice, label, icon]) => (
+      {LISTS.map(([choice, label, icon]) => (
         <button
           key={choice}
           className="icon-button"
           aria-label={label}
           title={label}
           aria-pressed={current === choice}
-          onClick={() => run(setStyle(current === choice ? "brodtext" : choice))}
+          onClick={() => toggleStyle(current, choice, run)}
         >
           {icon}
         </button>

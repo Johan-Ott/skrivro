@@ -125,6 +125,8 @@
 }
 
 .topbar-end {
+  /* Stays at the edge when a narrow window leaves the middle empty. */
+  grid-column: 3;
   align-self: stretch;
   justify-content: flex-end;
 }
@@ -248,10 +250,6 @@
   font-size: 12px;
 }
 
-.topbar-look {
-  font: 500 14px var(--font-prose);
-}
-
 /* The day's words, in the middle of the bar. */
 
 .topbar-day {
@@ -278,28 +276,15 @@
   background: var(--surface-hover);
 }
 
-/* A narrow window gives up the day's bar first, then Läs and Fokusläge, then the day's words:
- * all of them wait in ⋯. Each step leaves room for Windows' three buttons, and comes earlier while
- * the update button takes its place. */
+/* A narrow window gives up Fokusläge and the day's words, which wait in ⋯. The step leaves room for
+ * Windows' three buttons, and comes earlier while the update button takes its place. */
 
 .topbar .topbar-more {
   display: none;
 }
 
-@media (max-width: 1220px) {
-  .topbar :is(.day-progress-bar, .palette-label) {
-    display: none;
-  }
-}
-
-@media (max-width: 1320px) {
-  .topbar:has(.update-button) :is(.day-progress-bar, .palette-label) {
-    display: none;
-  }
-}
-
-@media (max-width: 980px) {
-  .topbar :is(.with-key, .palette-button kbd) {
+@media (max-width: 860px) {
+  .topbar :is(.focus-toggle, .topbar-day) {
     display: none;
   }
 
@@ -308,52 +293,14 @@
   }
 }
 
-@media (max-width: 1080px) {
-  .topbar:has(.update-button) :is(.with-key, .palette-button kbd) {
+@media (max-width: 940px) {
+  .topbar:has(.update-button) :is(.focus-toggle, .topbar-day) {
     display: none;
   }
 
   .topbar:has(.update-button) .topbar-more {
     display: flex;
   }
-}
-
-@media (max-width: 820px) {
-  .topbar .topbar-day {
-    display: none;
-  }
-}
-
-@media (max-width: 870px) {
-  .topbar:has(.update-button) .topbar-day {
-    display: none;
-  }
-}
-
-@media (max-width: 770px) {
-  .topbar:has(.update-button) .topbar-history {
-    display: none;
-  }
-}
-
-.palette-button {
-  gap: 8px;
-  width: auto;
-  padding: 0 6px 0 8px;
-  border: 1px solid var(--border-control);
-  color: var(--text-label);
-}
-
-.palette-button kbd {
-  padding: 1px 6px;
-  border-radius: 4px;
-  background: var(--surface-hover);
-  font: inherit;
-  font-size: 0.75rem;
-}
-
-.palette-label {
-  font-size: 0.8125rem;
 }
 
 .day-progress-bar {
@@ -454,6 +401,20 @@
   border-radius: var(--radius-button);
   background: transparent;
   color: var(--text-label);
+}
+
+/* The tree's tools and the title's menu wait until the hand or the keyboard comes to the sidebar;
+   without a mouse they always show. A filter that is on is always seen. */
+
+@media (hover: hover) and (min-width: 601px) {
+  .sidebar :is(.book-title-menu, .tree-tool:not([aria-pressed="true"])) {
+    opacity: 0;
+    transition: opacity 120ms;
+  }
+
+  .sidebar:is(:hover, :focus-within) :is(.book-title-menu, .tree-tool) {
+    opacity: 1;
+  }
 }
 
 .app > .sidebar .tree {
@@ -1777,11 +1738,6 @@ div.publish-part {
 .text-when:focus-within {
   border-color: var(--text-label);
   color: var(--text);
-}
-
-.topbar-history {
-  display: flex;
-  gap: 2px;
 }
 
 /* A phone: Inställningar fills the screen, its tabs a row to swipe, each control under its text

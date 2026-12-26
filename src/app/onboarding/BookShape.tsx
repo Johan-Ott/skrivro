@@ -1,10 +1,12 @@
+import { useState } from "react";
 import { composeTemplate, structures, type BookTemplate } from "../../project/templates.js";
 import { ImportLink, PieceToggles, StructureList } from "../templates/TemplateChoices.js";
 import { packsFor, type Pack } from "../../project/packs.js";
 import { defaultLabels } from "../../project/labels.js";
-import { withStructure, withSuggestion } from "./books.js";
-import { CoverChoices } from "./CoverSwatches.js";
+import { hasGenre, withStructure, withSuggestion } from "./books.js";
+import { GenreSwatches, PlainSwatches } from "./CoverSwatches.js";
 import type { FieldProps } from "./BookQuestions.js";
+import { Chevron } from "../tree/Chevron.js";
 import { t } from "../../i18n/i18n.js";
 
 // The book's shape in one step: the genre that gives it a structure, what is blended in, and
@@ -101,25 +103,52 @@ function StructureSwap(props: ShapeProps & { onDone: () => void }) {
   );
 }
 
-function Choices(props: FieldProps & { hasSteps: boolean }) {
-  const { details, onChange } = props;
+function Pieces({ details, onChange }: FieldProps) {
+  return (
+    <div className="nb-field">
+      <span className="nb-label">{t("Blanda i")}</span>
+      <PieceToggles
+        chosen={details.pieces}
+        except={details.genre ?? ""}
+        onChange={(pieces) => onChange(withSuggestion({ ...details, pieces }))}
+      />
+    </div>
+  );
+}
+
+// What most writers leave as it is: a book is ready to be made without opening it.
+function MoreChoices(props: FieldProps) {
+  const { type, genre, pieces } = props.details;
+  const [isOpen, setOpen] = useState(pieces.length > 0);
+  const hasColour = hasGenre(type) && !genre;
   return (
     <>
-      <CoverChoices {...props} />
-      <div className="nb-field">
-        <span className="nb-label">{t("Blanda i")}</span>
-        <PieceToggles
-          chosen={details.pieces}
-          except={details.genre ?? ""}
-          onChange={(pieces) => onChange(withSuggestion({ ...details, pieces }))}
-        />
-      </div>
+      <button
+        type="button"
+        className="link-button nb-more"
+        aria-expanded={isOpen}
+        onClick={() => setOpen(!isOpen)}
+      >
+        {hasColour ? t("Fler val: färg och blanda genrer") : t("Fler val: blanda genrer")}
+        <Chevron isOpen={isOpen} />
+      </button>
+      {isOpen && hasColour && <PlainSwatches {...props} />}
+      {isOpen && <Pieces {...props} />}
+    </>
+  );
+}
+
+function Choices(props: FieldProps & { hasSteps: boolean }) {
+  return (
+    <>
+      {hasGenre(props.details.type) ? <GenreSwatches {...props} /> : <PlainSwatches {...props} />}
       {props.hasSteps && (
         <div className="nb-field">
           <span className="nb-label">{t("Hur skriver du?")}</span>
           <WritingWay {...props} />
         </div>
       )}
+      <MoreChoices {...props} />
     </>
   );
 }

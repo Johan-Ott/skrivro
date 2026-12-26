@@ -221,6 +221,8 @@ test("going back to a long scene scrolls to where the caret was left", async ({ 
 
   await treeRow(page, "Isen").click();
   await expect(editor(page)).toContainText("Isen bar.");
-  await page.getByRole("button", { name: "Bakåt" }).click();
+  await page.getByRole("button", { name: "Meny", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Läsa och visa" }).click();
+  await page.getByRole("menuitem", { name: "Bakåt" }).click();
   await expect(row).toBeInViewport();
 });

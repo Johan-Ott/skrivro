@@ -2209,7 +2209,7 @@ body:has(.new-book-dialog) .new-book {
   font-variant-numeric: tabular-nums;
 }
 
-/* With the way to the editor behind ⋯, the walk's words give way before the row is cut off. */
+/* In a narrow row the walk's words give way before the row is cut off. */
 .selection-bar.walk-bar.tight .walk-bar-walk {
   flex-shrink: 1;
   min-width: 0;
@@ -3290,7 +3290,7 @@ body:has(.new-book-dialog) .new-book {
   color: var(--danger);
 }
 
-/* Skriv på ett ark: the text, its header and footer on one sheet, with its pages at the foot. */
+/* Skriv på ett ark: the text on one sheet, with its page number at the foot. */
 
 .page:not(.paper) > .sheet {
   display: contents;
@@ -3313,33 +3313,13 @@ body:has(.new-book-dialog) .new-book {
   width: min(calc(var(--prose-width, 600px) + 176px), 100%);
   min-height: calc(100% - 80px);
   margin: 0 auto;
-  padding: 104px var(--sheet-margin) 128px;
+  padding: 72px var(--sheet-margin) 128px;
   background: var(--bg);
   box-shadow:
     0 1px 2px rgba(0, 0, 0, 0.06),
     0 12px 32px rgba(0, 0, 0, 0.08),
     4px 4px 0 -1px var(--bg),
     4px 4px 0 0 var(--border-card);
-}
-
-.sheet-head {
-  position: absolute;
-  top: 44px;
-  right: var(--sheet-margin);
-  left: var(--sheet-margin);
-  display: flex;
-  justify-content: space-between;
-  gap: 24px;
-  overflow: hidden;
-  color: var(--text-label);
-  font: 10px var(--font-prose);
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.sheet-head:has(span:empty) {
-  justify-content: center;
 }
 
 .sheet-folio {
@@ -3809,10 +3789,6 @@ body:has(.new-book-dialog) .new-book {
     padding: 0 0 80px;
     box-shadow: none;
   }
-
-  .sheet-head {
-    display: none;
-  }
 }
 
 /* A misspelled word clicked on the computer: its corrections in a small bar just under it. */
@@ -4220,6 +4196,14 @@ html.welcome-shown body {
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+.nb-more {
+  padding-left: 0;
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  align-self: flex-start;
 }
 
 .nb-label {

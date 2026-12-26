@@ -56,6 +56,10 @@ Run `npm run check` before saying a task is done. A Stop hook runs it too and bl
   ("(Drive date)" copy, never uploaded); project.json is merged instead (`sync/mergeProject.ts`).
   A file removed on one side goes to Drive's trash or the book's `trash/` on the other. Before
   Drive's text replaces a scene, the old text becomes a version in Versioner (`sync/localSide.ts`).
+  Text the last sync did not send (`sync/unsynced.ts`) is sent when the writer leaves the book, hides
+  the app or closes the window (`app/sync/useLeavingSync.ts`, at most 8 seconds on closing). A sync
+  that fails shows beside the book and in Inställningar, Konto (`app/sync/syncFailure.ts`): at once
+  when Google's sign-in is gone, otherwise after three failures in a row.
   Sign-in is `platform.googleSignIn`: on Android Google Play hands out access keys
   (`src-tauri/android/GoogleSignInPlugin.kt` via `google_access_token` in `src-tauri/src/google.rs`);
   on a computer Google's page opens in the browser and answers to `127.0.0.1`, and the lasting key
@@ -173,9 +177,11 @@ Run `npm run check` before saying a task is done. A Stop hook runs it too and bl
 - Names of notes are underlined in the open scene by a decoration plugin (`editor/mentions.ts`);
   nothing is written into the scene file. The editor only gets `{ id, pattern }` pairs from
   `useMentionLinks`; a click shows `MentionCard`.
-- The shell (`app/shell/`): the top bar (menu, sidebar, back and forward, Skriv or Publicera, the
-  day's words that open Framsteg, search, focus), the sidebar beside a white card, and Publicera in
-  their place. Innehåll lists chapters with what happens, when and status; Tidsordning is the
+- The shell (`app/shell/`): the top bar (menu, sidebar, the steps, the day's words that open
+  Framsteg, help, search, focus, right column), the sidebar beside a white card, and Publicera in
+  their place. The bar holds only what is used while writing: Läs som bok, Skrivinställningar,
+  Bakåt and Framåt are in the menu under Läsa och visa (`viewItems.ts`), beside Din profil.
+  The tree's tools and the title's menu show when the pointer or the keyboard is in the sidebar. Innehåll lists chapters with what happens, when and status; Tidsordning is the
   order the writer drags them into (project.json `timeOrder`).
 - `src/thisComputer.ts` says whether this is a Mac, from the user agent, so the browser version
   follows the same code. Three places ask: the window has no frame on Windows and draws Skrivro's
@@ -208,8 +214,9 @@ Run `npm run check` before saying a task is done. A Stop hook runs it too and bl
   scenes, the editor not editable. When format 2 comes, add its migration step in `readProjectFile`.
 - The top bar shows today's words against the daily goal. The reminder (`reminder.ts`)
   sends a local notice after the chosen hour when nothing is written; it needs Skrivro open.
-- Nytt i Skrivro (`WhatsNew.tsx`) never opens by itself: the gift icon in the top bar opens it, with a
-  dot after an update until it has been opened (`skrivro.seenVersion`). On a phone it is a menu row.
+- Nytt i Skrivro (`WhatsNew.tsx`) never opens by itself: the gift icon in the top bar opens it, and
+  shows only after an update until it has been opened (`skrivro.seenVersion`). After that it is under
+  Hjälp, and on a phone a menu row.
 - The help button in the top bar (`shell/HelpButton.tsx`) opens the same rows as Hjälp in the menu
   (`helpMenu` in `appMenu.ts`). The Discord invite is in `shell/discord.ts` and must never
   expire, since installed versions keep it.
@@ -233,8 +240,10 @@ Run `npm run check` before saying a task is done. A Stop hook runs it too and bl
   (`cursorAtBlock`). Dela scenen (Ctrl+Shift+Enter) moves the text after the cursor to a new
   scene after it; Slå ihop med nästa scen takes the next scene's text in and moves that scene to
   Papperskorg (`sceneSplitActions.ts`, `editor/sceneSplit.ts`).
-- The top bar has no formatting buttons: bold, italic and style are on the selection bar, a scene
-  break is typed as `***` on an empty line (an input rule in `editorState.ts`) or Ctrl+Enter.
+- The format row over the text (`SelectionBar.tsx`) holds undo, style, bold, italic, underline,
+  lists, scene break and comment; the rest is in its ⋯ (`RowOverflow.tsx`). It counts words only
+  while some are selected. A scene break is also typed as `***` on an empty line (an input rule in
+  `editorState.ts`) or Ctrl+Enter.
 - Editor switches (typewriter, typography, spellcheck, mentions, repetitions, comments) are one
   object, `editor.modes.current`, read by ProseMirror on every update.
 - Tauri may read and write under $HOME and $DOCUMENT without a dialog (capabilities), and
@@ -333,6 +342,7 @@ Run `npm run check` before saying a task is done. A Stop hook runs it too and bl
   every `t("…")` in src and fails on a missing or unused English entry. ESLint allows `t` as a
   short name (id-length exceptions) for this.
 - The language is set by `src/i18n/startLanguage.ts`, imported first in main.tsx, so lists made
-  when modules load are translated too. Changing it in Inställningar saves and reloads.
+  when modules load are translated too. The first start follows the computer's language
+  (`firstLanguage.ts`): Swedish for Scandinavians, English for everyone else. Changing it in Inställningar saves and reloads.
 - Book text is not interface text: exports use the book's language (`export/bookWords.ts`), and
   the fixed tree folders keep their Swedish titles in project.json but show translated.

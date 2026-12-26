@@ -9,32 +9,30 @@ import { useEditorState } from "../editor/editorStore.js";
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import type { useEditorView } from "../editor/useEditorView.js";
 import {
+  CommentButton,
   HistoryButtons,
-  InsertButtons,
   MarkButtons,
-  TextActions,
+  SceneBreakButton,
   type FormatActions,
 } from "./FormatButtons.js";
-import { AlignButtons, ListButtons } from "./AlignButtons.js";
+import { ListButtons } from "./AlignButtons.js";
 import { StylePicker } from "./StylePicker.js";
 import type { BookStyles } from "./StylesDialog.js";
 import { misspelledAtCaret } from "./spelling/Corrections.js";
 import { RowOverflow, useFolding } from "./RowOverflow.js";
 import { usePhone } from "./phone/usePhone.js";
-import { countDocumentWords, countWordsBetween } from "../manuscript/wordCount.js";
+import { countWordsBetween } from "../manuscript/wordCount.js";
 import { t, formatNumber } from "../i18n/i18n.js";
 
 type Editor = ReturnType<typeof useEditorView>;
 
 const BAR_HEIGHT = 46;
 
-// The selection's words, or the whole text's when nothing is selected.
+// How long the chosen passage is; the whole text's words are in the sidebar.
 function ShownWords({ editorState }: { editorState: EditorState | null }) {
-  if (!editorState) return null;
+  if (!editorState || editorState.selection.empty) return null;
   const { doc, selection } = editorState;
-  const words = selection.empty
-    ? countDocumentWords(doc)
-    : countWordsBetween(doc, selection.from, selection.to);
+  const words = countWordsBetween(doc, selection.from, selection.to);
   return (
     <span className="selection-words">
       {words === 1 ? t("1 ord") : t("{count} ord", { count: formatNumber(words) })}
@@ -95,7 +93,7 @@ interface BarProps extends FormatActions {
 // what only Skrivro does; the footnote is in the tools over the keyboard.
 const PhoneRow = ({ onComment, onMoveToCuts, editorState, run }: RowProps) => (
   <>
-    <MarkButtons editorState={editorState} run={run} hasClear={false} />
+    <MarkButtons editorState={editorState} run={run} />
     <button className="icon-button" onClick={onComment}>
       {t("Kommentera")}
     </button>
@@ -115,27 +113,22 @@ const PhoneRow = ({ onComment, onMoveToCuts, editorState, run }: RowProps) => (
 
 type RowProps = BarProps & { editorState: EditorState | null; run: (command: Command) => void };
 
-// Fixed over the text, as a word processor's row, with ⋯ last; a narrow one folds the words'
-// count away first, then alignment and lists, then insert and the text's actions.
+// Fixed over the text: what a writer uses often, with the rest in ⋯ last. A narrow one folds the
+// selection's words away first, then the lists, then the scene break and the comment.
 const FixedRow = (props: RowProps & { folded: number }) => (
   <>
     <HistoryButtons run={props.run} />
     <StylePicker {...props} />
     <MarkButtons {...props} />
-    {props.folded < 2 && (
-      <>
-        <AlignButtons {...props} />
-        <ListButtons {...props} />
-      </>
-    )}
+    {props.folded < 2 && <ListButtons {...props} />}
     {props.folded < 3 && (
-      <>
-        <InsertButtons {...props} />
-        <TextActions {...props} />
-      </>
+      <span className="bar-group" role="group" aria-label={t("Infoga")}>
+        <SceneBreakButton run={props.run} />
+        <CommentButton onComment={props.onComment} />
+      </span>
     )}
     {props.folded < 1 && <ShownWords editorState={props.editorState} />}
-    <RowOverflow {...props} hasBlockItems={props.folded >= 2} hasTextActions={props.folded >= 3} />
+    <RowOverflow {...props} hasLists={props.folded >= 2} hasInserts={props.folded >= 3} />
   </>
 );
 
@@ -160,7 +153,7 @@ const Bar = (props: {
 
 function FixedBar(row: RowProps) {
   const fixed = useRef<HTMLDivElement>(null);
-  const folded = useFolding(fixed);
+  const folded = useFolding(fixed, row.editorState?.selection.empty === false ? "words" : "");
   return (
     <Bar
       className="selection-bar fixed"

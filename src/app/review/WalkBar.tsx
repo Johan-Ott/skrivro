@@ -138,7 +138,6 @@ function ShownWalkBar({ app, project }: { app: AppState; project: Project }) {
         {shown ? <RoundStart app={app} project={project} shown={shown} /> : <Walk walk={walk} />}
         <WalkBarEnd
           app={app}
-          isFolded={isFolded}
           onReadIn={editorsFile.open}
           onSend={() => sendToEditor(project, app.zip.run)}
         />

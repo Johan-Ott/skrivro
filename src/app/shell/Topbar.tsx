@@ -1,4 +1,3 @@
-import { LookButton } from "../settingsPanel.js";
 import { RemoteBadge } from "../settings/RemoteControlRow.js";
 import { WindowControls } from "@llkit/shell/WindowControls.js";
 import { HelpButton } from "./HelpButton.js";
@@ -13,22 +12,13 @@ import type { Step, View } from "../useWritingMode.js";
 import { IconButton, PaletteButton } from "./IconButton.js";
 import { t } from "../../i18n/i18n.js";
 import { toggleColumn } from "../blocks/layout.js";
-import {
-  BackIcon,
-  ColumnIcon,
-  FocusIcon,
-  ForwardIcon,
-  MenuIcon,
-  ReadIcon,
-  SidebarIcon,
-} from "./icons.js";
+import { ColumnIcon, FocusIcon, MenuIcon, SidebarIcon } from "./icons.js";
 
 export interface TopbarProps {
   view: View;
   /** Shown instead of the day's words, as in Publicera. */
   title: string | null;
   today: Today;
-  navigation: { canGoBack: boolean; canGoForward: boolean; back: () => void; forward: () => void };
   onMenu: (event: MouseEvent<HTMLElement>) => void;
   /** What the help button opens. */
   help: MenuItem[];
@@ -40,9 +30,6 @@ export interface TopbarProps {
   onProgress: () => void;
   onSearch: () => void;
   onFocus: () => void;
-  onRead: () => void;
-  /** The writer's picture, after Skriv and Publicera. */
-  profile: ReactNode;
 }
 
 const STEPS: [Step, string, string][] = [
@@ -74,16 +61,21 @@ function ModeSwitch({ step, onStep, waiting }: Pick<TopbarProps, "step" | "onSte
   );
 }
 
-/** What is about Skrivro and not the book: a newer version, the news and help. */
-const SkrivroButtons = ({ help, className = "" }: { help: MenuItem[]; className?: string }) => (
+/** What is about Skrivro and not the book: a newer version, unread news and help. */
+const SkrivroButtons = ({ help }: { help: MenuItem[] }) => (
   <>
     <UpdateButton />
-    <NewsButton className={className} />
-    <HelpButton className={className} items={help} />
+    <NewsButton />
+    <HelpButton items={help} />
   </>
 );
 
-export function ShelfTopbar(props: Pick<TopbarProps, "title" | "onMenu" | "help" | "profile">) {
+type ShelfTopbarProps = Pick<TopbarProps, "title" | "onMenu" | "help"> & {
+  /** The writer's picture. In a book the profile is in the menu. */
+  profile: ReactNode;
+};
+
+export function ShelfTopbar(props: ShelfTopbarProps) {
   return (
     <header className="topbar" data-tauri-drag-region>
       <div className="topbar-start" data-tauri-drag-region>
@@ -103,28 +95,14 @@ export function ShelfTopbar(props: Pick<TopbarProps, "title" | "onMenu" | "help"
   );
 }
 
-const History = ({ navigation }: Pick<TopbarProps, "navigation">) => (
-  <span className="topbar-history">
-    <IconButton label={t("Bakåt")} onClick={navigation.back} isDisabled={!navigation.canGoBack}>
-      <BackIcon />
-    </IconButton>
-    <IconButton
-      label={t("Framåt")}
-      onClick={navigation.forward}
-      isDisabled={!navigation.canGoForward}
-    >
-      <ForwardIcon />
-    </IconButton>
-  </span>
-);
-
 function TopbarStart(props: TopbarProps) {
-  const { navigation } = props;
   return (
     <div className="topbar-start" data-tauri-drag-region>
-      <IconButton label={t("Meny")} onClick={props.onMenu}>
-        <MenuIcon />
-      </IconButton>
+      <span data-look-button>
+        <IconButton label={t("Meny")} onClick={props.onMenu}>
+          <MenuIcon />
+        </IconButton>
+      </span>
       <IconButton
         label={t("Visa eller dölj sidomenyn")}
         className="sidebar-toggle"
@@ -132,9 +110,7 @@ function TopbarStart(props: TopbarProps) {
       >
         <SidebarIcon />
       </IconButton>
-      <History navigation={navigation} />
       <ModeSwitch step={props.step} onStep={props.onStep} waiting={props.waiting} />
-      {props.profile}
     </div>
   );
 }
@@ -154,21 +130,12 @@ function TopbarEnd(props: TopbarProps) {
   return (
     <div className="topbar-end" data-tauri-drag-region>
       <RemoteBadge />
-      <SkrivroButtons help={props.help} className="with-key" />
-      {props.view === "skriv" && <LookButton />}
-      <IconButton
-        label={t("Läs som bok")}
-        shortcut="read"
-        className="with-key"
-        onClick={props.onRead}
-      >
-        <ReadIcon />
-      </IconButton>
+      <SkrivroButtons help={props.help} />
       <PaletteButton onSearch={props.onSearch} />
       <IconButton
         label={t("Fokusläge")}
         shortcut="focus"
-        className="with-key"
+        className="focus-toggle"
         onClick={props.onFocus}
       >
         <FocusIcon />

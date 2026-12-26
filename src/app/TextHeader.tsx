@@ -126,17 +126,17 @@ function ChapterOpening(
 type Field = "when" | "task";
 type AskedHere = { sceneId: string; field: Field };
 
-// Fields without text stay out of the way until the menu asks for them.
+// När, and the chapter's task while it is empty, stay out of the way until the menu asks for them.
 function chapterItems(
   props: TextHeaderProps,
-  chapter: SceneChapter | null,
-  ask: (field: "when" | "task") => void,
+  { chapter, when }: Pick<ReturnType<typeof headingOf>, "chapter" | "when">,
+  ask: (field: Field) => void,
 ) {
   const items: MenuItem[] = [];
   if (chapter)
     items.push({ label: t("Läs kapitlet"), onSelect: () => props.onReadChapter(chapter.id) });
   items.push({ label: t("Versioner"), onSelect: () => props.onShowVersions(props.sceneId) });
-  items.push({ label: t("När händer det…"), onSelect: () => ask("when") });
+  items.push({ label: t("När händer det…"), hint: when, onSelect: () => ask("when") });
   if (chapter?.isFirstScene)
     items.push({ label: t("Vad händer i kapitlet…"), onSelect: () => ask("task") });
   return items;
@@ -147,7 +147,7 @@ function Eyebrow(
 ) {
   const { project, sceneId, onChangeTree } = props;
   const { chapter, place, whenId, when } = headingOf(project, sceneId);
-  const menu = useMenuButton(t("Kapitlet"), chapterItems(props, chapter, props.onAsk));
+  const menu = useMenuButton(t("Kapitlet"), chapterItems(props, { chapter, when }, props.onAsk));
   return (
     <div className="text-eyebrow">
       <span className="text-place">
@@ -157,10 +157,10 @@ function Eyebrow(
         </button>
         {menu.menu}
       </span>
-      {(when !== "" || props.askedHere === "when") && (
+      {props.askedHere === "when" && (
         <WhenField
           when={when}
-          isAsked={props.askedHere === "when"}
+          isAsked
           onSave={(text) => onChangeTree(withNodeText(project.tree, whenId, "when", text))}
         />
       )}

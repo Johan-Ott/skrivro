@@ -8,11 +8,9 @@ import {
   toggleBold,
   toggleItalic,
   toggleUnderline,
-  clearFormatting,
   type TextMark,
 } from "../editor/commands.js";
-import { insertFootnote } from "../editor/footnoteEditing.js";
-import { ImageIcon, Icon } from "./shell/icons.js";
+import { Icon } from "./shell/icons.js";
 import { t } from "../i18n/i18n.js";
 
 // The format row's buttons, shared by the row over a selection and the row fixed over the text.
@@ -45,36 +43,11 @@ const ToolButton = (props: { label: string; onClick: () => void; children: React
   </button>
 );
 
-const ClearIcon = () => (
-  <Icon size={16}>
-    <path d="M6 5h11" />
-    <path d="M12 5 8 19" />
-    <path d="m15 14 5 5m0-5-5 5" />
-  </Icon>
-);
-
-/** Fet, kursiv and understruken, with Rensa formatering after them. */
-export function MarkButtons(props: {
-  editorState: EditorState | null;
-  run: Run;
-  hasClear?: boolean;
-}) {
-  return (
-    <span className="bar-group" role="group" aria-label={t("Tecken")}>
-      <MarkToggles editorState={props.editorState} run={props.run} />
-      {props.hasClear !== false && (
-        <ToolButton label={t("Rensa formatering")} onClick={() => props.run(clearFormatting)}>
-          <ClearIcon />
-        </ToolButton>
-      )}
-    </span>
-  );
-}
-
-function MarkToggles(props: { editorState: EditorState | null; run: Run }) {
+/** Fet, kursiv and understruken. */
+export function MarkButtons(props: { editorState: EditorState | null; run: Run }) {
   const isPhone = usePhone();
   return (
-    <>
+    <span className="bar-group" role="group" aria-label={t("Tecken")}>
       {MARKS.map(([mark, label, command, keys, face]) => (
         <button
           key={mark}
@@ -87,7 +60,7 @@ function MarkToggles(props: { editorState: EditorState | null; run: Run }) {
           {face}
         </button>
       ))}
-    </>
+    </span>
   );
 }
 
@@ -108,21 +81,6 @@ const RedoIcon = () => (
 const CommentIcon = () => (
   <Icon size={16}>
     <path d="M4 5h16v11H9l-5 4z" />
-  </Icon>
-);
-
-const SpeakIcon = () => (
-  <Icon size={16}>
-    <path d="M4 10h4l5-4v12l-5-4H4z" />
-    <path d="M16 9a4 4 0 0 1 0 6" />
-  </Icon>
-);
-
-const FootnoteIcon = () => (
-  <Icon size={16}>
-    <path d="M4 8h9" />
-    <path d="M8.5 8v11" />
-    <path d="M16 5h2v5" />
   </Icon>
 );
 
@@ -148,38 +106,15 @@ export const HistoryButtons = ({ run }: { run: Run }) => (
   </span>
 );
 
-/** Infoga: what can be put into the text where the cursor is. */
-export const InsertButtons = ({ run, onInsertPicture }: { run: Run } & FormatActions) => (
-  <span className="bar-group" role="group" aria-label={t("Infoga")}>
-    <ToolButton label={t("Fotnot")} onClick={() => run(insertFootnote)}>
-      <FootnoteIcon />
-    </ToolButton>
-    {onInsertPicture && (
-      <ToolButton label={t("Bild…")} onClick={onInsertPicture}>
-        <ImageIcon />
-      </ToolButton>
-    )}
-    <ToolButton label={t("Scenbrytning")} onClick={() => run(insertSceneBreak)}>
-      <SceneBreakIcon />
-    </ToolButton>
-  </span>
+/** Where the cursor is. */
+export const SceneBreakButton = ({ run }: { run: Run }) => (
+  <ToolButton label={t("Scenbrytning")} onClick={() => run(insertSceneBreak)}>
+    <SceneBreakIcon />
+  </ToolButton>
 );
 
-/** Kommentera, alone over a selection. */
 export const CommentButton = ({ onComment }: Pick<FormatActions, "onComment">) => (
   <ToolButton label={t("Lägg till kommentar")} onClick={onComment}>
     <CommentIcon />
   </ToolButton>
-);
-
-/** Kommentera and Läs upp, as icons. */
-export const TextActions = ({ onComment, onReadAloud }: FormatActions) => (
-  <span className="bar-group" role="group" aria-label={t("Texten")}>
-    <CommentButton onComment={onComment} />
-    {onReadAloud && (
-      <ToolButton label={t("Läs upp")} onClick={onReadAloud}>
-        <SpeakIcon />
-      </ToolButton>
-    )}
-  </span>
 );

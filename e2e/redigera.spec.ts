@@ -14,7 +14,8 @@ test("in Redigera the walk stands where the format row was, reads the editor's f
   await expect(page.getByRole("toolbar", { name: "Formatering" })).toBeHidden();
 
   const chooser = page.waitForEvent("filechooser");
-  await walk.getByRole("button", { name: "Läs in redaktörens fil…" }).click();
+  await walk.getByRole("button", { name: "Redaktör" }).click();
+  await page.getByRole("menuitem", { name: "Läs in redaktörens fil…" }).click();
   await (await chooser).setFiles(await editorsFile(testInfo.outputDir));
   await page.getByRole("button", { name: "Stäng", exact: true }).click();
   await expect(walk).toContainText(/\d+ att gå igenom/);
@@ -34,7 +35,8 @@ test("an editor's file with a letter opens Redigera on the letter, until the wal
   await page.getByRole("tablist", { name: "Steg" }).getByRole("tab", { name: "Redigera" }).click();
   const walk = page.getByRole("toolbar", { name: "Genomgång" });
   const chooser = page.waitForEvent("filechooser");
-  await walk.getByRole("button", { name: "Läs in redaktörens fil…" }).click();
+  await walk.getByRole("button", { name: "Redaktör" }).click();
+  await page.getByRole("menuitem", { name: "Läs in redaktörens fil…" }).click();
   await (await chooser).setFiles(await editorsFile(testInfo.outputDir, "Isen bär hela boken."));
 
   const letter = page.getByRole("region", { name: "Brev från redaktören" });
@@ -45,7 +47,8 @@ test("an editor's file with a letter opens Redigera on the letter, until the wal
   await letter.getByRole("button", { name: "Börja genomgången" }).click();
 
   await expect(letter).toHaveCount(0);
-  await expect(walk.getByRole("button", { name: "Brev från Lena" })).toBeVisible();
+  await walk.getByRole("button", { name: "Redaktör" }).click();
+  await expect(page.getByRole("menuitem", { name: "Brev från Lena" })).toBeVisible();
 });
 
 test("in Redigera the rest of the book follows the open scene, and a click opens the one read", async ({
@@ -72,7 +75,8 @@ test("in Redigera the tree counts what waits in each scene, and the open one cou
   await steps.getByRole("tab", { name: "Redigera" }).click();
   const chooser = page.waitForEvent("filechooser");
   const walk = page.getByRole("toolbar", { name: "Genomgång" });
-  await walk.getByRole("button", { name: "Läs in redaktörens fil…" }).click();
+  await walk.getByRole("button", { name: "Redaktör" }).click();
+  await page.getByRole("menuitem", { name: "Läs in redaktörens fil…" }).click();
   await (await chooser).setFiles(await editorsFile(testInfo.outputDir));
   await page.getByRole("button", { name: "Stäng", exact: true }).click();
 

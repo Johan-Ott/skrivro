@@ -60,6 +60,9 @@ function Found(props: TabProps & { query: string }) {
   );
 }
 
+/** Where Google and the sync are. */
+export const ACCOUNT_TAB = 3;
+
 /** Where "Hjälp och kortkommandon" opens. */
 export const HELP_TAB = 4;
 

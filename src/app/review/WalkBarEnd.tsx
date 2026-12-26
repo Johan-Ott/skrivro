@@ -1,5 +1,6 @@
 import { useMenuButton, type MenuItem } from "@llkit/Menu.js";
 import type { AppState } from "../App.js";
+import { ChevronDownIcon } from "../shell/icons.js";
 import { firstName } from "./roundWords.js";
 import { t } from "../../i18n/i18n.js";
 
@@ -25,8 +26,6 @@ function ReadAs({ app }: { app: AppState }) {
 
 interface WalkBarEndProps {
   app: AppState;
-  /** The row is too narrow for the ways to and from the editor, so ⋯ holds them. */
-  isFolded: boolean;
   onReadIn: () => void;
   onSend: () => void;
 }
@@ -36,45 +35,34 @@ function letterItem({ rounds, shown, open }: AppState["rounds"]): MenuItem[] {
   const latest = rounds.at(-1);
   if (shown || !latest) return [];
   const label = t("Brev från {name}", { name: firstName(latest) });
-  return [{ label, onSelect: () => open(rounds.length - 1) }];
+  return [{ label, separatorBefore: true, onSelect: () => open(rounds.length - 1) }];
 }
 
-function MoreButton({ items }: { items: MenuItem[] }) {
-  const more = useMenuButton(t("Mer"), items);
+// Out to the editor and back in, the two halves of one errand.
+function EditorButton({ items }: { items: MenuItem[] }) {
+  const menu = useMenuButton(t("Redaktör"), items);
   return (
     <>
-      <button className="icon-button" aria-label={t("Mer")} title={t("Mer")} onClick={more.open}>
-        ⋯
+      <button className="button small secondary" aria-haspopup="menu" onClick={menu.open}>
+        {t("Redaktör")} <ChevronDownIcon />
       </button>
-      {more.menu}
+      {menu.menu}
     </>
   );
 }
 
 /** The end of Redigera's row: Manus or Bok, and the way the book goes to the editor and back. */
-export function WalkBarEnd({ app, isFolded, onReadIn, onSend }: WalkBarEndProps) {
-  const links = [
-    ...letterItem(app.rounds),
-    { label: t("Läs in redaktörens fil…"), onSelect: onReadIn },
-  ];
-  const send = { label: t("Skicka till redaktör…"), onSelect: onSend };
+export function WalkBarEnd({ app, onReadIn, onSend }: WalkBarEndProps) {
   return (
     <span className="walk-bar-end">
       <ReadAs app={app} />
-      {isFolded ? (
-        <MoreButton items={[...links, send]} />
-      ) : (
-        <>
-          {links.map(({ label, onSelect }) => (
-            <button key={label} className="link-button" onClick={onSelect}>
-              {label}
-            </button>
-          ))}
-          <button className="button small secondary" onClick={send.onSelect}>
-            {send.label}
-          </button>
-        </>
-      )}
+      <EditorButton
+        items={[
+          { label: t("Skicka till redaktör…"), onSelect: onSend },
+          { label: t("Läs in redaktörens fil…"), onSelect: onReadIn },
+          ...letterItem(app.rounds),
+        ]}
+      />
     </span>
   );
 }

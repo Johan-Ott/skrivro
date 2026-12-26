@@ -13,14 +13,17 @@ test("the scene's header holds the place and one menu, not four buttons", async 
   await expect(header(page).getByRole("button", { name: "Meny för kapitlet" })).toBeVisible();
 });
 
-test("När shows where it has text, and the menu takes the cursor to it", async ({ page }) => {
+test("När is in the menu with its text, which takes the cursor to it", async ({ page }) => {
   const when = header(page).getByRole("textbox", { name: "När händer det?" });
-  await expect(when).toHaveValue("Januari");
+  await expect(when).toHaveCount(0);
 
   await header(page).getByRole("button", { name: "Meny för kapitlet" }).click();
-  await page.getByRole("menuitem", { name: "När händer det…" }).click();
+  const row = page.getByRole("menuitem", { name: "När händer det…" });
+  await expect(row).toContainText("Januari");
+  await row.click();
 
   await expect(when).toBeFocused();
+  await expect(when).toHaveValue("Januari");
 });
 
 test("Läs kapitlet is in the menu and opens the chapter", async ({ page }) => {

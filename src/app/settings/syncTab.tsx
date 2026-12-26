@@ -1,4 +1,4 @@
-import type { DriveStatus } from "../useDriveSync.js";
+import type { DriveStatus, DriveSync } from "../useDriveSync.js";
 import { signIn, signOut } from "../googleAccount.js";
 import { recordFailure } from "@llkit/errorLog.js";
 import { platform } from "../platform.js";
@@ -45,16 +45,29 @@ function FolderRow() {
   );
 }
 
+// A sign-in that Google ended is made again here; until then there is nothing to sync with.
+function SyncButton({ drive }: { drive: DriveSync }) {
+  const { status } = drive;
+  if (status.kind === "failed" && status.isSignInGone) {
+    return (
+      <button className="button primary small" onClick={() => void drive.connect()}>
+        {t("Logga in med Google")}
+      </button>
+    );
+  }
+  return (
+    <button className="button secondary small" onClick={() => void drive.syncNow()}>
+      {t("Synka nu")}
+    </button>
+  );
+}
+
 function GoogleRow({ book, preferences, updatePreferences }: TabProps) {
   if (!platform.googleSignIn) return <Row label={t("Synk finns inte på den här enheten än.")} />;
   if (!preferences.isDriveSyncOn) return <SignInRow updatePreferences={updatePreferences} />;
   return (
     <Row label={t("Google-konto")} hint={statusText(book?.drive.status)}>
-      {book && (
-        <button className="button secondary small" onClick={() => void book.drive.syncNow()}>
-          {t("Synka nu")}
-        </button>
-      )}
+      {book && <SyncButton drive={book.drive} />}
       <button className="link-button" onClick={() => void signOut(updatePreferences)}>
         {t("Logga ut")}
       </button>

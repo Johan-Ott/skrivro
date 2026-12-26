@@ -1,6 +1,5 @@
 import { packsOfBook } from "../templates/addPieces.js";
 import { PacksLayer } from "../packs/PackList.js";
-import { ProfileButton } from "../profile/ProfileLayer.js";
 import type { MouseEvent } from "react";
 import type { AppState } from "../App.js";
 import { NewNoteDialog } from "../notes/NewNoteDialog.js";
@@ -26,7 +25,7 @@ import { useNavigation, type Place } from "./useNavigation.js";
 import { lastPageOf, pageFinder, scenePagesOf, usePageMap } from "../usePageMap.js";
 import type { PageMap } from "../../project/pageMap.js";
 import { chapterOf } from "../../project/treeLabels.js";
-import { bookLook, chapterTitle, runningHead } from "../bookLook.js";
+import { bookLook } from "../bookLook.js";
 import { t } from "../../i18n/i18n.js";
 import { TextBands } from "../TextBands.js";
 import { useLeftPerScene } from "../review/sceneLeft.js";
@@ -55,7 +54,6 @@ function ScreenTopbar(props: ScreenProps & { onMenu: MenuOpen; help: MenuItem[] 
       view={writingMode.view}
       title={isPublishing ? t("Publicera {title}", { title: project.name }) : null}
       today={app.today}
-      navigation={useScreenNavigation(props)}
       onMenu={props.onMenu}
       help={props.help}
       onToggleSidebar={writingMode.toggleSidebar}
@@ -66,8 +64,6 @@ function ScreenTopbar(props: ScreenProps & { onMenu: MenuOpen; help: MenuItem[] 
       onSearch={app.palette.open}
       // The button took the cursor from the text; it goes back there, where the writer was.
       onFocus={() => (writingMode.onToggleFocus(), app.editor.requestFocus())}
-      onRead={() => writingMode.read(null)}
-      profile={<ProfileButton app={app} />}
     />
   );
 }
@@ -90,17 +86,12 @@ const folioOf = (sceneId: string | null, pageMap: PageMap | null) => {
   return page === null ? null : { page };
 };
 
-// The open scene's pages in the margin, and the sheet around it: book and chapter above, page below.
+// The open scene's pages in the margin, and the sheet around it, with its page number at the foot.
 function pageParts(app: AppState, project: Project, pageMap: PageMap | null) {
   const sceneId = app.scene?.id ?? null;
   const chapter = sceneId ? chapterOf(project.tree, sceneId) : null;
   return {
     scenePages: scenePagesOf(app, pageMap),
-    runningHead: runningHead(project.fields, {
-      title: project.name,
-      author: app.startup.preferences.authorName,
-      chapter: chapterTitle(project.fields, chapter?.title ?? ""),
-    }),
     bookLook: bookLook(project.fields),
     folio: folioOf(sceneId, pageMap),
     opensChapter: chapter?.isFirstScene === true,
@@ -183,7 +174,7 @@ function screenClasses(
 
 export function ProjectScreen({ app, project }: ScreenProps) {
   const { writingMode } = app;
-  const menu = useAppMenu({ app, project });
+  const menu = useAppMenu({ app, project }, useScreenNavigation({ app, project }));
   useScreenKeysAndTheme({ app, project });
   const isPublishing = writingMode.view === "publicera";
   const pageMap = useScreenPages({ app, project });

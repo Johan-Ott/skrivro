@@ -22,11 +22,13 @@ export interface MenuItem {
   submenu?: MenuItem[];
 }
 
-type Submenu = { label: string; items: MenuItem[]; x: number; y: number } | null;
+type Submenu = { label: string; items: MenuItem[]; x: number; y: number; flipX: number } | null;
 
 interface MenuProps {
   x: number;
   y: number;
+  /** Where the menu ends instead when there is no room for it after x, beside its row. */
+  flipX?: number;
   items: MenuItem[];
   label: string;
   onClose: () => void;
@@ -48,16 +50,18 @@ function useDismiss(onClose: () => void) {
   }, [onClose]);
 }
 
-function useFittedPosition(x: number, y: number) {
+function useFittedPosition(x: number, y: number, flipX?: number) {
   const ref = useRef<HTMLDivElement>(null);
   const [position, setPosition] = useState({ left: x, top: y });
   useLayoutEffect(() => {
     const box = ref.current?.getBoundingClientRect();
     if (!box) return;
-    const left = Math.max(EDGE, Math.min(x, window.innerWidth - box.width - EDGE));
+    const last = window.innerWidth - box.width - EDGE;
+    const isFlipped = x > last && flipX !== undefined && flipX - box.width >= EDGE;
+    const left = isFlipped ? flipX - box.width : Math.max(EDGE, Math.min(x, last));
     const top = y + box.height > window.innerHeight - EDGE ? Math.max(EDGE, y - box.height) : y;
     setPosition({ left, top });
-  }, [x, y]);
+  }, [x, y, flipX]);
   return { ref, position };
 }
 
@@ -83,9 +87,9 @@ function focusIndexOf(items: MenuItem[]) {
 }
 
 /** The one menu used for right-click, the add button and the style picker. */
-export function Menu({ x, y, items, label, onClose }: MenuProps) {
+export function Menu({ x, y, flipX, items, label, onClose }: MenuProps) {
   useDismiss(onClose);
-  const { ref, position } = useFittedPosition(x, y);
+  const { ref, position } = useFittedPosition(x, y, flipX);
   const [submenu, setSubmenu] = useState<Submenu>(null);
   const hasChecks = items.some((item) => item.isChecked !== undefined);
   // A phone has no room beside the menu, so the submenu takes its place.
@@ -117,7 +121,8 @@ export function Menu({ x, y, items, label, onClose }: MenuProps) {
 const submenuOf = (item: MenuItem, row: HTMLElement): Submenu => {
   if (!item.submenu) return null;
   const box = row.getBoundingClientRect();
-  return { label: item.label, items: item.submenu, x: box.right - 4, y: box.top - 4 };
+  const { label, submenu: items } = item;
+  return { label, items, x: box.right - 4, y: box.top - 4, flipX: box.left + 4 };
 };
 
 interface RowProps {

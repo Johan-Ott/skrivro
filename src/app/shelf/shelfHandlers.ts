@@ -1,6 +1,7 @@
 import type { ShelfBook } from "../../project/shelf.js";
 import { forgetProject, type AppPreferences } from "../appPreferences.js";
 import { recordFailure } from "@llkit/errorLog.js";
+import { syncsDone } from "../sync/syncTurns.js";
 import { platform } from "../platform.js";
 import type { PreferenceChange } from "../useStartup.js";
 import { driveFolderOf, trashOnDrive } from "./useCloudBooks.js";
@@ -25,6 +26,8 @@ export function shelfHandlers(startup: Startup, isPhone: boolean, onDriveChange:
   const forget = (book: ShelfBook) =>
     updatePreferences((current) => forgetProject(current, book.dir));
   const remove = async (book: ShelfBook, isEverywhere: boolean) => {
+    // The book just left may still be syncing, and its folder must not be made again.
+    await syncsDone();
     const folderId = isEverywhere ? await driveFolderOf(book.dir) : null;
     if (!(await platform.removeBook?.(book.dir, book.title, isEverywhere))) return;
     forget(book);

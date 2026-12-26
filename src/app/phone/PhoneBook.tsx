@@ -1,3 +1,4 @@
+import { ACCOUNT_TAB } from "../settings/SettingsDialog.js";
 import {
   averagePerDay,
   daysBetween,
@@ -128,6 +129,7 @@ export function PhoneBook(props: PhoneBookProps) {
           project={project}
           reviewCount={app.syncReview.toChoose}
           onShowReview={props.onSync}
+          onShowSync={() => app.writingMode.settingsDialog.open(ACCOUNT_TAB)}
         />
         <TodayCard app={app} project={project} />
         <ContinueButton {...props} />
