@@ -36,6 +36,13 @@ export async function cursorAfterFirstParagraph(page: Page) {
   await settleSelection(page);
 }
 
+/** Puts the cursor at the end of the scene. */
+export async function cursorAtSceneEnd(page: Page) {
+  await editor(page).click();
+  await page.keyboard.press("ControlOrMeta+End");
+  await settleSelection(page);
+}
+
 /** Selects the first word of the scene, "Brevet". */
 export async function selectFirstWord(page: Page) {
   await editor(page).locator("p").first().click();

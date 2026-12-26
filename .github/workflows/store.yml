@@ -1,0 +1,42 @@
+# The Microsoft Store package, Skrivro.msix, to upload in Partner Center. Built here since the
+# key for Google Drive is a GitHub secret. The Store version never updates itself, so its writers
+# stay on their version until the package of a new one is uploaded.
+name: store
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/workflows/store.yml"
+      - "scripts/build-store.mjs"
+      - "src-tauri/store.json"
+permissions:
+  contents: read
+jobs:
+  store:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: dtolnay/rust-toolchain@stable
+      - run: npm ci
+      # Without the key the package builds, but Koppla Drive in it only says the key is missing.
+      - shell: bash
+        env:
+          KEY: ${{ secrets.VITE_GOOGLE_COMPUTER_SECRET }}
+        run: test -n "$KEY" || { echo "::error::VITE_GOOGLE_COMPUTER_SECRET is missing"; exit 1; }
+      - run: npm run build:store
+        env:
+          VITE_GOOGLE_COMPUTER_SECRET: ${{ secrets.VITE_GOOGLE_COMPUTER_SECRET }}
+      # The key is in the page's code, which Tauri packs into the program compressed.
+      - shell: bash
+        env:
+          KEY: ${{ secrets.VITE_GOOGLE_COMPUTER_SECRET }}
+        run: grep -rqF -- "$KEY" dist || { echo "::error::The key is not in the build"; exit 1; }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Skrivro-store
+          path: out/Skrivro.msix
+          if-no-files-found: error

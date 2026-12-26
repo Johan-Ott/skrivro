@@ -313,6 +313,9 @@ Run `npm run check` before saying a task is done. A Stop hook runs it too and bl
   `tauri.release.conf.json` (bundling and updater files on) into a draft GitHub release. The
   matrix has no macOS runner: an unsigned Mac app does not open, so macOS waits for an Apple
   Developer account (docs/release.md).
+- Writers with Skrivro from the Microsoft Store get a version only when its package is uploaded in
+  Partner Center: `.github/workflows/store.yml` builds it for every tag, and that build
+  (`__STORE__`) never looks for updates.
 - Publishing the draft makes its `latest.json` the newest; the app asks for it at start and every six
   hours, or after ten minutes when it could not (`llkit/updates.ts`, `UpdateNotice.tsx`). A computer
   fetches it in the background and installs it as Skrivro closes, or at the next start if the
