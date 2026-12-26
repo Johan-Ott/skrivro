@@ -1341,5 +1341,8 @@
   "Som brödtexten": "As the body text",
   "Som från början": "As at first",
   "Så här står stilens text i boken.": "This is how the style's text stands in the book.",
-  "Brödtextens typsnitt och storlek väljs i Publicera.": "The body text's typeface and size are chosen in Publish."
+  "Brödtextens typsnitt och storlek väljs i Publicera.": "The body text's typeface and size are chosen in Publish.",
+  "Boken kunde inte skapas. {reason}": "The book could not be made. {reason}",
+  "Boken kunde inte byta namn. {reason}": "The book could not be renamed. {reason}",
+  "Försök igen.": "Try again."
 }

@@ -37,6 +37,16 @@ async function selectPastTheDialog(page: Page, field: Locator) {
   await page.mouse.up();
 }
 
+/** Every file and folder refuses its new name, as when a sync client holds the file. */
+const lockFiles = (page: Page) =>
+  page.evaluate(async () => {
+    const path = "/src/app/platform.ts";
+    const { platform } = (await import(path)) as {
+      platform: { fileSystem: { rename: (from: string, to: string) => Promise<void> } };
+    };
+    platform.fileSystem.rename = () => Promise.reject(new Error("Access is denied. (os error 5)"));
+  });
+
 test("selecting the title past the dialog's edge keeps Byt namn open", async ({ page }) => {
   const dialog = await openRename(page);
 
@@ -63,4 +73,27 @@ test("a click outside still closes Byt namn", async ({ page }) => {
   await page.mouse.click(5, 400);
 
   await expect(dialog).toBeHidden();
+});
+
+test("a new title that cannot be saved is told on the shelf", async ({ page }) => {
+  const dialog = await openRename(page);
+  await lockFiles(page);
+
+  await dialog.getByRole("textbox").fill("Isen");
+  await dialog.getByRole("button", { name: "Byt namn" }).click();
+
+  await expect(page.getByRole("alert")).toContainText("Boken kunde inte byta namn. Filen används");
+});
+
+test("a book that cannot be made is told over Ny bok, which keeps its answers", async ({
+  page,
+}) => {
+  const title = await openTitleQuestion(page);
+  await lockFiles(page);
+
+  await title.fill("Isen");
+  await page.getByRole("button", { name: "Skapa boken" }).click();
+
+  await expect(page.getByRole("alert")).toContainText("Boken kunde inte skapas. Filen används");
+  await expect(title).toHaveValue("Isen");
 });
