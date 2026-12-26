@@ -21,17 +21,20 @@ import type { BookStyles } from "./StylesDialog.js";
 import { misspelledAtCaret } from "./spelling/Corrections.js";
 import { RowOverflow, useFolding } from "./RowOverflow.js";
 import { usePhone } from "./phone/usePhone.js";
-import { countWordsBetween } from "../manuscript/wordCount.js";
+import { countDocumentWords, countWordsBetween } from "../manuscript/wordCount.js";
 import { t, formatNumber } from "../i18n/i18n.js";
 
 type Editor = ReturnType<typeof useEditorView>;
 
 const BAR_HEIGHT = 46;
 
-function SelectedWords({ editorState }: { editorState: EditorState | null }) {
+// The selection's words, or the whole text's when nothing is selected.
+function ShownWords({ editorState }: { editorState: EditorState | null }) {
   if (!editorState) return null;
-  const { from, to } = editorState.selection;
-  const words = countWordsBetween(editorState.doc, from, to);
+  const { doc, selection } = editorState;
+  const words = selection.empty
+    ? countDocumentWords(doc)
+    : countWordsBetween(doc, selection.from, selection.to);
   return (
     <span className="selection-words">
       {words === 1 ? t("1 ord") : t("{count} ord", { count: formatNumber(words) })}
@@ -131,7 +134,7 @@ const FixedRow = (props: RowProps & { folded: number }) => (
         <TextActions {...props} />
       </>
     )}
-    {props.folded < 1 && <SelectedWords editorState={props.editorState} />}
+    {props.folded < 1 && <ShownWords editorState={props.editorState} />}
     <RowOverflow {...props} hasBlockItems={props.folded >= 2} hasTextActions={props.folded >= 3} />
   </>
 );

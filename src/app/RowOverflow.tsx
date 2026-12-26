@@ -18,8 +18,9 @@ import { t } from "../i18n/i18n.js";
 
 const MOST_FOLDED = 3;
 
-/** How much of the row is folded away, 0 to 3: grown back as soon as there is room. */
-export function useFolding(row: RefObject<HTMLElement | null>) {
+/** How much of the row is folded away, 0 to 3: grown back as soon as there is room. Content
+ *  that changes the row's length without changing its width is told by `content`. */
+export function useFolding(row: RefObject<HTMLElement | null>, content = "") {
   const [folded, setFolded] = useState(0);
   const [width, setWidth] = useState(0);
   useLayoutEffect(() => {
@@ -29,14 +30,14 @@ export function useFolding(row: RefObject<HTMLElement | null>) {
     observer.observe(element);
     return () => observer.disconnect();
   }, [row]);
-  // Each new width starts unfolded and folds one step at a time, before anything is drawn.
-  useLayoutEffect(() => setFolded(0), [width]);
+  // Each new width or content starts unfolded and folds one step at a time, before anything is drawn.
+  useLayoutEffect(() => setFolded(0), [width, content]);
   useLayoutEffect(() => {
     const element = row.current;
     if (element && element.scrollWidth > element.clientWidth && folded < MOST_FOLDED) {
       setFolded(folded + 1);
     }
-  }, [row, folded, width]);
+  }, [row, folded, width, content]);
   return folded;
 }
 

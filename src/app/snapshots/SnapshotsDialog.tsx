@@ -27,10 +27,10 @@ const formatWords = (words: number) => t("{count} ord", { count: formatNumber(wo
 function itemLabels(snapshot: Snapshot, now: number) {
   const when = snapshotWhen(snapshot.time, now);
   if (!snapshot.isManual)
-    return { title: when, meta: `Automatisk · ${formatWords(snapshot.words)}` };
+    return { title: when, meta: `${t("Automatisk")} · ${formatWords(snapshot.words)}` };
   return {
     title: snapshot.label ?? when,
-    meta: `Manuell · ${snapshot.label ? when.toLowerCase() : formatWords(snapshot.words)}`,
+    meta: `${t("Manuell")} · ${snapshot.label ? when.toLowerCase() : formatWords(snapshot.words)}`,
   };
 }
 
