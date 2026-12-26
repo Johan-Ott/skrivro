@@ -42,6 +42,43 @@ test("feedback opens a mail, and the report goes along only with something wrong
   expect(decodeURIComponent(opened)).toContain("Fler kapitelmallar som standard.");
 });
 
+test("the help button in the top bar leads to feedback, in a book and on the shelf", async ({
+  page,
+}) => {
+  const help = page.getByRole("button", { name: "Hjälp och feedback" });
+  const dialog = page.getByRole("dialog", { name: "Skicka feedback" });
+  await openExample(page);
+
+  await help.click();
+  await page.getByRole("menuitem", { name: "Skicka feedback…" }).click();
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("button", { name: "Avbryt" }).click();
+  await page.getByRole("button", { name: "Meny", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Bokhylla" }).click();
+  await help.click();
+  await page.getByRole("menuitem", { name: "Skicka feedback…" }).click();
+
+  await expect(dialog).toBeVisible();
+});
+
+test("the help button opens Skrivro's Discord", async ({ page }) => {
+  await page.addInitScript(() => {
+    window.open = (url) => {
+      (window as unknown as { openedLink: string }).openedLink = String(url);
+      return null;
+    };
+  });
+  await openExample(page);
+
+  await page.getByRole("button", { name: "Hjälp och feedback" }).click();
+  await page.getByRole("menuitem", { name: "Skrivro på Discord" }).click();
+
+  const opened = await page.evaluate(
+    () => (window as unknown as { openedLink: string }).openedLink,
+  );
+  expect(opened).toMatch(/^https:\/\/discord\.gg\/\w+$/);
+});
+
 test("the text is copied too, in case no mail program opens", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   const dialog = await openFeedback(page);

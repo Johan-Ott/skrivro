@@ -92,3 +92,31 @@ test("the button fits the smallest window", async ({ page }) => {
     .evaluate((bar) => bar.scrollWidth > bar.clientWidth);
   expect(isOverflowing).toBe(false);
 });
+
+// The browser has no window buttons, so a box of their size stands in for Windows' three.
+const addWindowButtons = (page: Page) =>
+  page.locator(".topbar-end").evaluate((end) => {
+    const buttons = document.createElement("span");
+    buttons.className = "window-controls";
+    buttons.innerHTML = '<button class="window-control"></button>'.repeat(3);
+    end.append(buttons);
+  });
+
+for (const found of ["update", "nothing"] as const)
+  test(`Windows' own buttons stay in the window at every width, with ${found} found`, async ({
+    page,
+  }) => {
+    await startWith(page, found);
+    await page.getByRole("button", { name: "Prova exempelboken" }).click();
+    await expect(page.locator(".ProseMirror")).toBeVisible();
+    await addWindowButtons(page);
+
+    const cutOff: number[] = [];
+    for (let width = 1341; width > 720; width -= 10) {
+      await page.setViewportSize({ width, height: 600 });
+      const bar = page.locator(".topbar");
+      if (await bar.evaluate((box) => box.scrollWidth > box.clientWidth)) cutOff.push(width);
+    }
+
+    expect(cutOff).toEqual([]);
+  });
