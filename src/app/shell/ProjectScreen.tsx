@@ -15,6 +15,7 @@ import { useCommandKey } from "../shortcuts.js";
 import { WritingArea } from "../WritingArea.js";
 import { sidebarProps, writingAreaProps } from "../paneProps.js";
 import { ContentsScreen, PublishScreen, ReadScreen, SyncScreen } from "./bookViews.js";
+import type { MenuItem } from "@llkit/Menu.js";
 import { Topbar } from "./Topbar.js";
 import { openComments } from "../review/ReviewLayer.js";
 import { Blocks } from "../blocks/Blocks.js";
@@ -45,7 +46,7 @@ function useScreenNavigation({ app, project }: ScreenProps) {
 
 type MenuOpen = (event: MouseEvent<HTMLElement>) => void;
 
-function ScreenTopbar(props: ScreenProps & { onMenu: MenuOpen }) {
+function ScreenTopbar(props: ScreenProps & { onMenu: MenuOpen; help: MenuItem[] }) {
   const { app, project } = props;
   const { writingMode } = app;
   const isPublishing = writingMode.view === "publicera";
@@ -56,6 +57,7 @@ function ScreenTopbar(props: ScreenProps & { onMenu: MenuOpen }) {
       today={app.today}
       navigation={useScreenNavigation(props)}
       onMenu={props.onMenu}
+      help={props.help}
       onToggleSidebar={writingMode.toggleSidebar}
       step={writingMode.step}
       onStep={writingMode.goTo}
@@ -193,7 +195,7 @@ export function ProjectScreen({ app, project }: ScreenProps) {
   const sidebar = { ...sidebarProps(app, project), pageOf, leftIn, onRenameBook: menu.rename };
   return (
     <div className={classes.filter(Boolean).join(" ")}>
-      <ScreenTopbar app={app} project={project} onMenu={menu.onMenu} />
+      <ScreenTopbar app={app} project={project} onMenu={menu.onMenu} help={menu.help} />
       {!isPublishing && <Sidebar {...sidebar} />}
       <div className="sidebar-backdrop" onClick={() => writingMode.setSidebarOpen(false)} />
       <MainCard app={app} project={project} pageMap={pageMap} />

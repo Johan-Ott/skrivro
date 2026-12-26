@@ -11,7 +11,7 @@ import { useEditorsFile } from "../review/RevisionImport.js";
 import { ABOUT_TAB, HELP_TAB } from "../settings/SettingsDialog.js";
 import type { Project } from "../useProject.js";
 import { useCommandKey } from "../shortcuts.js";
-import { appMenu } from "./appMenu.js";
+import { appMenu, helpMenu } from "./appMenu.js";
 import { t } from "../../i18n/i18n.js";
 
 // Serie… is in the sidebar's book menu on a computer, and in the menu on a phone.
@@ -122,5 +122,5 @@ export function useAppMenu({ app, project }: { app: AppState; project: Project }
       {dialogs.layers}
     </>
   );
-  return { onMenu: menu.open, menu: layers, rename: dialogs.rename.open };
+  return { onMenu: menu.open, help: helpMenu(actions), menu: layers, rename: dialogs.rename.open };
 }

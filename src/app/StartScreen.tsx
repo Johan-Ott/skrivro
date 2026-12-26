@@ -6,7 +6,7 @@ import { useBackupsDialog } from "./backups/BackupsDialog.js";
 import { useState, type ReactNode } from "react";
 import { useMenuButton } from "@llkit/Menu.js";
 import { useCommandKey } from "./shortcuts.js";
-import { appMenu, phoneShelfMenu } from "./shell/appMenu.js";
+import { appMenu, helpMenu, phoneShelfMenu } from "./shell/appMenu.js";
 import { ShelfTopbar } from "./shell/Topbar.js";
 import { PhoneShelf } from "./shelf/PhoneShelf.js";
 import { ProfileButton, ProfileLayer } from "./profile/ProfileLayer.js";
@@ -67,7 +67,7 @@ function useShelfMenu(app: App, onNewProject: () => void, isPhone: boolean) {
       <PacksLayer />
     </>
   );
-  return { onMenu: menu.open, layers };
+  return { onMenu: menu.open, help: helpMenu(actions), layers };
 }
 
 function ShelfFrame(
@@ -91,7 +91,7 @@ function ShelfFrame(
     );
   return (
     <div className="shelf-app">
-      <ShelfTopbar title={t("Bokhylla")} onMenu={menu.onMenu} profile={profile} />
+      <ShelfTopbar title={t("Bokhylla")} onMenu={menu.onMenu} help={menu.help} profile={profile} />
       <div className="main-card">{props.children}</div>
       {layers}
     </div>
