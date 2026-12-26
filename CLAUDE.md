@@ -210,6 +210,9 @@ Run `npm run check` before saying a task is done. A Stop hook runs it too and bl
   sends a local notice after the chosen hour when nothing is written; it needs Skrivro open.
 - Nytt i Skrivro (`WhatsNew.tsx`) never opens by itself: the gift icon in the top bar opens it, with a
   dot after an update until it has been opened (`skrivro.seenVersion`). On a phone it is a menu row.
+- The help button in the top bar (`shell/HelpButton.tsx`) opens the same rows as Hjälp in the menu
+  (`helpMenu` in `appMenu.ts`). The Discord invite is in `shell/discord.ts` and must never
+  expire, since installed versions keep it.
 - Publicera's export reports progress per chapter while scenes are read (`bookMaterial` onProgress);
   Avbryt bumps the run number so an old run's file is never saved.
 - The phone (`app/phone/`, `styles/phone.css`) follows the mobile design with screens of its own:
@@ -310,8 +313,13 @@ Run `npm run check` before saying a task is done. A Stop hook runs it too and bl
   `tauri.release.conf.json` (bundling and updater files on) into a draft GitHub release. The
   matrix has no macOS runner: an unsigned Mac app does not open, so macOS waits for an Apple
   Developer account (docs/release.md).
-- Publishing the draft makes its `latest.json` the newest; the app asks for it once at start
-  (`UpdateNotice.tsx`) and offers to restart into the new version. Updates are signed: the public
+- Publishing the draft makes its `latest.json` the newest; the app asks for it at start and every six
+  hours, or after ten minutes when it could not (`llkit/updates.ts`, `UpdateNotice.tsx`). A computer
+  fetches it in the background and installs it as Skrivro closes, or at the next start if the
+  computer was shut down first (`llkit/waitingUpdate.ts`); the top bar's Uppdatera restarts into it
+  now. Nothing pops up and nothing restarts while someone writes. Android shows a notice, since the
+  phone must allow the APK. The dev window never updates. `.github/workflows/update.yml` runs a real
+  update on Windows (`scripts/try-update.mjs`) for every pull request that touches this. Updates are signed: the public
   key is in tauri.conf.json, the private key is `~/.tauri/penna-updater.key` on Johan's computer
   and the GitHub secret `TAURI_SIGNING_PRIVATE_KEY`. Losing it means users must reinstall once.
 

@@ -872,13 +872,6 @@ body .phone-app .text-when input {
   }
 }
 
-/* A chapter's synopsis stays on one line in Innehåll, and ends in … where it is cut. */
-.phone-view .contents-summary {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 /* The phone's own bar names the chapter and its Aa holds the focus switch, so the computer's
    focus header is not needed. */
 .phone-app .focus-header {

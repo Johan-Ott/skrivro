@@ -4,6 +4,7 @@ import { TypstError } from "../../export/typstError.js";
 import { typstFiles, typstSource } from "../../export/typstBook.js";
 import { seriesDirOf } from "../../project/series.js";
 import { bookLanguage, quoteStyleFor } from "../../project/bookLanguage.js";
+import { dayKey } from "../../project/stats.js";
 import { recordFailure } from "@llkit/errorLog.js";
 import { ebookFile, isPlain, manuscriptFile, plainFile } from "./exportFiles.js";
 import type { PlainFormat } from "../../export/plainFormats.js";
@@ -144,7 +145,7 @@ async function saveBackup(project: Project): Promise<ExportState> {
     const dirs = hasSeries ? [project.dir, seriesDir] : [project.dir];
     const { projectZip } = await import("../../export/projectZip.js");
     const bytes = await projectZip(platform.fileSystem, dirs);
-    const name = `${project.name} ${new Date().toISOString().slice(0, 10)}.zip`;
+    const name = `${project.name} ${dayKey(Date.now())}.zip`;
     const path = await platform.saveFile(name, bytes, BACKUP_KIND);
     return path ? { kind: "saved", fileName: fileNameOf(path), path } : { kind: "idle" };
   } catch (error) {

@@ -3,6 +3,7 @@ import { openPacks } from "../packs/PackList.js";
 import type { MenuItem } from "@llkit/Menu.js";
 import { checkForUpdates } from "@llkit/updates.js";
 import { restartGuide } from "../guide/guide.js";
+import { discordItem } from "./discord.js";
 import { shortcutOf } from "../shortcuts.js";
 import { t } from "../../i18n/i18n.js";
 
@@ -50,11 +51,12 @@ const updateItem: MenuItem[] = __STORE__
   ? []
   : [{ label: t("Sök efter uppdateringar…"), onSelect: () => void checkForUpdates(true) }];
 
-/** Hjälp, feedback and updates: the same under Hjälp on the computer and the phone. */
+/** Hjälp, feedback, Discord and updates: the same under Hjälp on the computer and the phone. */
 export const helpItems = (help: MenuItem, sendFeedback: () => void): MenuItem[] => [
   help,
   { label: t("Visa guiden igen"), onSelect: restartGuide },
   { label: t("Skicka feedback…"), onSelect: sendFeedback },
+  discordItem(),
   ...updateItem,
 ];
 
@@ -64,7 +66,7 @@ const bookItem = (actions: AppMenuActions, key: BookAction): MenuItem[] => {
   return onSelect ? [{ label, onSelect }] : [];
 };
 
-// Sharing and copies, which only a book has.
+// Sharing is for a book; the shelf still has Säkerhetskopior.
 const bookGroups = (actions: AppMenuActions): MenuItem[] => [
   ...group(
     t("Dela och samarbeta"),
@@ -74,10 +76,22 @@ const bookGroups = (actions: AppMenuActions): MenuItem[] => [
   ...group(t("Kopior och export"), [
     ...bookItem(actions, "showVersions"),
     ...bookItem(actions, "exportZip"),
+    ...bookItem(actions, "showBackups"),
   ]),
 ];
 
-/** The menu beside the logo: the books, and what the open one holds. */
+/** Hjälp on a computer: a row in the menu, and the top bar's help button. */
+export function helpMenu(actions: AppMenuActions): MenuItem[] {
+  const help = {
+    label: t("Hjälp och kortkommandon"),
+    shortcut: "?",
+    onSelect: actions.openShortcuts,
+  };
+  const about = { label: t("Om Skrivro"), separatorBefore: true, onSelect: actions.openAbout };
+  return [...helpItems(help, actions.sendFeedback), about];
+}
+
+/** The one menu on a computer: the books, what the open one holds, and Skrivro itself. */
 export function appMenu(actions: AppMenuActions): MenuItem[] {
   return [
     { label: t("Bokhylla"), shortcut: shortcutOf("shelf"), onSelect: actions.showShelf },
@@ -85,30 +99,13 @@ export function appMenu(actions: AppMenuActions): MenuItem[] {
     { label: t("Öppna bok…"), onSelect: actions.openFolder },
     ...group(t("Boken"), actions.book, true),
     ...bookGroups(actions),
-  ];
-}
-
-/** The menu under the logo: Skrivro itself, the same whichever book is open. */
-export function programMenu(actions: AppMenuActions): MenuItem[] {
-  const help = {
-    label: t("Hjälp och kortkommandon"),
-    shortcut: "?",
-    onSelect: actions.openShortcuts,
-  };
-  return [
-    { label: t("Om Skrivro"), onSelect: actions.openAbout },
+    { label: t("Genrepaket…"), separatorBefore: true, onSelect: () => openPacks() },
     {
       label: t("Inställningar"),
       shortcut: shortcutOf("settings"),
-      separatorBefore: true,
       onSelect: actions.openSettings,
     },
-    ...bookItem(actions, "showBackups"),
-    { label: t("Genrepaket…"), onSelect: () => openPacks() },
-    ...helpItems(help, actions.sendFeedback).map((item, index) => ({
-      ...item,
-      separatorBefore: index === 0,
-    })),
+    ...group(t("Hjälp"), helpMenu(actions)),
   ];
 }
 
@@ -120,5 +117,6 @@ export const phoneShelfMenu = (actions: AppMenuActions): MenuItem[] => [
   { label: t("Hjälp"), onSelect: actions.openShortcuts },
   newsItem(),
   { label: t("Skicka feedback…"), onSelect: actions.sendFeedback },
+  discordItem(),
   ...updateItem,
 ];

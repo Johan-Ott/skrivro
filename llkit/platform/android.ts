@@ -37,7 +37,7 @@ interface Release {
  * `repository` such as "Johan-Ott/skrivro". */
 export async function checkForAndroidUpdate(repository: string): Promise<AppUpdate | null> {
   const response = await appFetch(`https://api.github.com/repos/${repository}/releases/latest`);
-  if (!response.ok) return null;
+  if (!response.ok) throw new Error(`GitHub ${response.status}`);
   const release = (await response.json()) as Release;
   const apk = release.assets.find((asset) => asset.name.endsWith(".apk"));
   if (!apk || !isNewer(release.tag_name, await getVersion())) return null;

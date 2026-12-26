@@ -61,7 +61,7 @@ const PickerButton = (props: {
 }) => (
   <button
     className="style-picker"
-    aria-label={`Stil: ${STYLE_LABELS[props.style]}`}
+    aria-label={t("Stil: {style}", { style: STYLE_LABELS[props.style] })}
     aria-haspopup="menu"
     aria-expanded={props.isOpen}
     onMouseDown={(event) => event.preventDefault()}

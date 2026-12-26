@@ -9,6 +9,7 @@ import { t, formatNumber } from "../../i18n/i18n.js";
 import { useShelfCover } from "./useShelfCover.js";
 import { useRenameBook } from "./useRenameBook.js";
 import { retitleBook } from "../../project/projectFile.js";
+import { dayKey } from "../../project/stats.js";
 import { bookNotRenamed } from "./ShelfProblem.js";
 import { FavoriteStar, toggleFavorite, useShelfOrder } from "./shelfChoices.js";
 import { coverItem } from "./coverMenu.js";
@@ -57,6 +58,7 @@ function Cover({ book, author, pictureUrl, onOpen }: CoverProps) {
     <button
       className={`book-cover ${coverLookOf(book.dir, book.genre ?? null, book.coverLook ?? null)} ${stageClass(book)}`}
       data-dir={book.dir}
+      aria-label={book.title}
       onClick={() => onOpen(book.dir)}
     >
       <span className="book-kind">{seriesLine(book) ?? genreName(book) ?? book.kind}</span>
@@ -151,7 +153,7 @@ function BookName({ book }: { book: ShelfBook }) {
 
 function BookMeta(props: BookMenuProps & { hasPicture: boolean }) {
   const { book } = props;
-  const deadline = deadlineLine(book, new Date().toISOString().slice(0, 10));
+  const deadline = deadlineLine(book, dayKey(Date.now()));
   const updated = book.updatedAt ? whenUpdated(book.updatedAt, Date.now()) : "";
   return (
     <div className="book-meta">

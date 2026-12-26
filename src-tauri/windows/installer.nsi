@@ -722,8 +722,10 @@ Section Install
 SectionEnd
 
 Function .onInstSuccess
-  ; Skrivro: a silent install starts the app only with `/R`; otherwise Skrivro opens when it is in.
+  ; Skrivro: a silent install or an update starts the app only with `/R`, since an update is
+  ; installed as Skrivro closes; otherwise Skrivro opens when it is in.
   ${If} ${Silent}
+  ${OrIf} $UpdateMode = 1
     ${GetOptions} $CMDLINE "/R" $R0
     ${IfNot} ${Errors}
       ${GetOptions} $CMDLINE "/ARGS" $R0

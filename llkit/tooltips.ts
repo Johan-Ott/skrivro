@@ -4,6 +4,7 @@
 const DELAY = 450;
 const GAP = 6;
 const EDGE = 8;
+const TIPPED = "[title], [data-tip]";
 
 function place(tip: HTMLElement, target: HTMLElement) {
   const box = target.getBoundingClientRect();
@@ -25,10 +26,23 @@ function tipElement() {
   return tip;
 }
 
+// A pressed button often opens a menu under it, so its tip waits until the pointer has left.
+function followPressed() {
+  let pressed: HTMLElement | null = null;
+  window.addEventListener("pointerdown", (event) => {
+    pressed = (event.target as HTMLElement).closest<HTMLElement>(TIPPED);
+  });
+  window.addEventListener("pointerout", (event) => {
+    if (!pressed?.contains(event.relatedTarget as Node | null)) pressed = null;
+  });
+  return (target: HTMLElement) => target === pressed;
+}
+
 /** Only for a mouse: a touch has no hover to show it on. */
 export function styledTooltips() {
   const tip = tipElement();
   let shownFor: HTMLElement | null = null;
+  const isPressed = followPressed();
   let timer: ReturnType<typeof setTimeout> | undefined;
   const hide = () => {
     clearTimeout(timer);
@@ -37,8 +51,8 @@ export function styledTooltips() {
   };
   window.addEventListener("pointerover", (event) => {
     if (event.pointerType !== "mouse") return;
-    const target = (event.target as HTMLElement).closest<HTMLElement>("[title], [data-tip]");
-    if (!target || target === shownFor) return;
+    const target = (event.target as HTMLElement).closest<HTMLElement>(TIPPED);
+    if (!target || target === shownFor || isPressed(target)) return;
     if (target.title) target.dataset["tip"] = target.title;
     target.removeAttribute("title");
     hide();

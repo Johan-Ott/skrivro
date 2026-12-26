@@ -1,11 +1,13 @@
-import logo from "../../assets/skrivro-logo.png";
 import { LookButton } from "../settingsPanel.js";
 import { RemoteBadge } from "../settings/RemoteControlRow.js";
 import { WindowControls } from "@llkit/shell/WindowControls.js";
+import { HelpButton } from "./HelpButton.js";
 import { NewsButton } from "./NewsButton.js";
+import { UpdateButton } from "./UpdateButton.js";
 import { DayProgress } from "./DayProgress.js";
 import { TopbarMore } from "./TopbarMore.js";
 import type { MouseEvent, ReactNode } from "react";
+import type { MenuItem } from "@llkit/Menu.js";
 import type { Today } from "../useWritingStats.js";
 import type { Step, View } from "../useWritingMode.js";
 import { IconButton, PaletteButton } from "./IconButton.js";
@@ -28,8 +30,8 @@ export interface TopbarProps {
   today: Today;
   navigation: { canGoBack: boolean; canGoForward: boolean; back: () => void; forward: () => void };
   onMenu: (event: MouseEvent<HTMLElement>) => void;
-  /** The logo's menu: Skrivro itself, its settings and help. */
-  onProgramMenu: (event: MouseEvent<HTMLElement>) => void;
+  /** What the help button opens. */
+  help: MenuItem[];
   onToggleSidebar: () => void;
   step: Step;
   onStep: (step: Step) => void;
@@ -42,13 +44,6 @@ export interface TopbarProps {
   /** The writer's picture, after Skriv and Publicera. */
   profile: ReactNode;
 }
-
-// The logo, leftmost, opens Skrivro's own menu; the one beside it holds the books.
-const BrandMenu = ({ onOpen }: { onOpen: (event: MouseEvent<HTMLElement>) => void }) => (
-  <button className="brand-button" aria-label={t("Skrivro")} title={t("Skrivro")} onClick={onOpen}>
-    <img className="brand-mark" src={logo} alt="" />
-  </button>
-);
 
 const STEPS: [Step, string, string][] = [
   ["skriv", t("Skriv"), t("Få ner texten, utan röda streck och kommentarer.")],
@@ -79,13 +74,19 @@ function ModeSwitch({ step, onStep, waiting }: Pick<TopbarProps, "step" | "onSte
   );
 }
 
-export function ShelfTopbar(
-  props: Pick<TopbarProps, "title" | "onMenu" | "onProgramMenu" | "profile">,
-) {
+/** What is about Skrivro and not the book: a newer version, the news and help. */
+const SkrivroButtons = ({ help, className = "" }: { help: MenuItem[]; className?: string }) => (
+  <>
+    <UpdateButton />
+    <NewsButton className={className} />
+    <HelpButton className={className} items={help} />
+  </>
+);
+
+export function ShelfTopbar(props: Pick<TopbarProps, "title" | "onMenu" | "help" | "profile">) {
   return (
     <header className="topbar" data-tauri-drag-region>
       <div className="topbar-start" data-tauri-drag-region>
-        <BrandMenu onOpen={props.onProgramMenu} />
         <IconButton label={t("Meny")} onClick={props.onMenu}>
           <MenuIcon />
         </IconButton>
@@ -95,7 +96,7 @@ export function ShelfTopbar(
         {props.title}
       </span>
       <div className="topbar-end" data-tauri-drag-region>
-        <NewsButton />
+        <SkrivroButtons help={props.help} />
         <WindowControls />
       </div>
     </header>
@@ -121,7 +122,6 @@ function TopbarStart(props: TopbarProps) {
   const { navigation } = props;
   return (
     <div className="topbar-start" data-tauri-drag-region>
-      <BrandMenu onOpen={props.onProgramMenu} />
       <IconButton label={t("Meny")} onClick={props.onMenu}>
         <MenuIcon />
       </IconButton>
@@ -154,7 +154,7 @@ function TopbarEnd(props: TopbarProps) {
   return (
     <div className="topbar-end" data-tauri-drag-region>
       <RemoteBadge />
-      <NewsButton className="with-key" />
+      <SkrivroButtons help={props.help} className="with-key" />
       {props.view === "skriv" && <LookButton />}
       <IconButton
         label={t("Läs som bok")}

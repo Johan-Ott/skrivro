@@ -8,7 +8,8 @@
 - Läsläge, dela och slå ihop scener, ordantal för markeringen.
 - Släppbygget kompilerar (`npx tauri build --no-bundle`) och startar på introduktionen.
 - Version 0.1.0 (`npm run version -- X.Y.Z` sätter den överallt).
-- Signerade uppdateringar: appen frågar GitHub Releases vid start.
+- Signerade uppdateringar: appen frågar GitHub Releases vid start och var sjätte timme, hämtar en ny
+  version i bakgrunden och installerar den när Skrivro stängs.
 - `.github/workflows/release.yml`: en tagg `vX.Y.Z` bygger Windows till ett utkast. macOS väntar
   på Apple Developer-kontot i punkt 3.
 - Typsnittens licenser ligger i `public/fonts/`; Om Skrivro nämner typsnitten och Typst.
@@ -38,7 +39,8 @@
 - Stavning: skriv "speling kökbordet" i en scen. Rött bara under "speling" betyder att den
   svenska ordlistan används.
 - Tryck-PDF: exportera exempelboken och öppna PDF:en.
-- Uppdatering: släpp 0.1.0, installera, släpp 0.1.1 och se att appen erbjuder den.
+- Uppdatering: GitHub provar en riktig uppdatering i Windows (`update` under Actions) när koden för
+  den ändras.
 - Påminnelsen: sätt den till en timme som har passerat en dag utan skrivande.
 - Serie: lägg en bok i en ny serie med anteckningarna, öppna en andra bok i samma serie och se
   att namnen kopplas där också. Windows har svensk ordlista (sv-SE) på den här datorn.
