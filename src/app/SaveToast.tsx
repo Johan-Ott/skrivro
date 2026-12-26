@@ -12,6 +12,8 @@ const FAILURE_MESSAGES: Record<SaveFailure, string> = {
   unknown: t("Scenen kunde inte sparas."),
 };
 
+export const failureReason = (failure: SaveFailure) => FAILURE_MESSAGES[failure];
+
 export function SaveToast({ status, onRetry }: { status: SaveStatus | null; onRetry: () => void }) {
   if (status?.kind !== "failed") return null;
   return (

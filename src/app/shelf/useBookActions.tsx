@@ -4,6 +4,7 @@ import type { ProjectDetails } from "../../project/newProject.js";
 import { exampleBook, importedBook, libraryOf, newBook } from "../onboarding/books.js";
 import type { AppState } from "../App.js";
 import { t } from "../../i18n/i18n.js";
+import { bookNotMade } from "./ShelfProblem.js";
 import { openGrowing } from "./openMotion.js";
 
 type App = Pick<AppState, "startup" | "open">;
@@ -39,7 +40,7 @@ export function useBookActions(app: App) {
     create: (details: ProjectDetails) =>
       library()
         .then((dir) => newBook(dir, details))
-        .catch(recordFailure("Boken kunde inte skapas"))
+        .catch(bookNotMade)
         .then((dir) => dir ?? null),
     import: () =>
       void opened(
