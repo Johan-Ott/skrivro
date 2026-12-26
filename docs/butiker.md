@@ -134,7 +134,11 @@ Play räknar allt som lämnar telefonen som insamlat, även till användarens eg
   värdena som ska in i `src-tauri/store.json`: Package/Identity/Name → `identityName`,
   Package/Identity/Publisher → `publisher`, Package/Properties/PublisherDisplayName →
   `publisherDisplayName`, och appens namn → `displayName`.
-- Bygg sedan: `npm run build:store` → `out/Skrivro.msix` att ladda upp. Store signerar den, så
+- GitHub bygger `Skrivro.msix` för varje tagg (`store` under Actions, filen ligger under
+  Artifacts), med nyckeln för Google Drive. `npm run build:store` bygger den på datorn, men utan
+  nyckeln i `.env.local` fungerar inte Koppla Drive.
+- **Ladda upp den vid varje släpp.** Den som har Skrivro från Store får annars aldrig den nya
+  versionen, för den syns bara på GitHub. Store signerar paketet, så
   SmartScreen-varningen försvinner. Det bygget letar inte efter uppdateringar och visar inga
   knappar för det; Store uppdaterar appen.
 - Store-bygget har Typsts kompilator med i paketet (28 MB), eftersom Store inte tillåter kod som

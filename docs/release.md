@@ -60,5 +60,8 @@ npm run build:android
 gh release upload v0.1.0 out/Skrivro.apk
 ```
 
+Ladda upp Store-paketet i Partner Center (`docs/butiker.md`), annars blir de som har Skrivro från
+Microsoft Store kvar på sin version.
+
 Publicera sedan utkastet under Releases på GitHub. Datorerna och telefonerna ser det från
 och med nu, vid start och var sjätte timme.
