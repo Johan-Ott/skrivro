@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { editor, openExample, selectFirstWord } from "./helpers";
+import { cursorAtSceneEnd, editor, openExample, selectFirstWord, treeRow } from "./helpers";
 
 // Sök: through the whole book, notes too, with its hit list, narrowed by steps, or in the scene.
 
@@ -74,6 +74,42 @@ test("Ersätt replaces the next match at the first click", async ({ page }) => {
   await page.getByRole("button", { name: "Ersätt", exact: true }).click();
 
   await expect(editor(page)).toContainText("Elina");
+});
+
+test("Ersätt replaces at the first click also with the cursor after the scene's last match", async ({
+  page,
+}) => {
+  await cursorAtSceneEnd(page);
+  await page.keyboard.press("ControlOrMeta+f");
+  await page.getByRole("textbox", { name: "Sök" }).fill("Elin");
+  await page.getByRole("textbox", { name: "Ersätt med" }).fill("Elina");
+  await expect(page.getByText(/^\d+ träffar$/)).toBeVisible();
+
+  await page.getByRole("button", { name: "Ersätt", exact: true }).click();
+
+  await expect(editor(page)).toContainText("när Elina kom in");
+});
+
+test("a double click on Ersätt does not replace in the scene the search is leaving", async ({
+  page,
+}) => {
+  await cursorAtSceneEnd(page);
+  await page.keyboard.press("ControlOrMeta+f");
+  await page.getByRole("textbox", { name: "Sök" }).fill("Elin");
+  await page.getByRole("textbox", { name: "Ersätt med" }).fill("Elina");
+  await page.getByRole("textbox", { name: "Sök" }).press("Shift+Enter");
+  await expect(page.getByText("2 av 8")).toBeVisible();
+
+  await page.getByRole("button", { name: "Ersätt", exact: true }).evaluate((button) => {
+    if (!(button instanceof HTMLElement)) return;
+    button.click();
+    button.click();
+  });
+
+  await expect(editor(page)).toContainText("Isen bar.");
+  await treeRow(page, "Köket").click();
+  await expect(editor(page)).toContainText("Kära Elina.");
+  await expect(editor(page)).toContainText("när Elin kom in");
 });
 
 test("Ersätt says it changes the manuscript only, while the notes are searched too", async ({

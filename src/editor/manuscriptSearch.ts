@@ -1,6 +1,6 @@
 import type { SearchQuery } from "prosemirror-search";
 import {
-  findNextNoWrap,
+  findNext,
   replaceAll,
   replaceCurrent,
   replaceNext,
@@ -65,7 +65,8 @@ export interface ManuscriptScope {
   isOn: boolean;
   setOn: (isOn: boolean) => void;
   position: (query: SearchQuery, open: EditorState | null) => { current: number; total: number };
-  step: (query: SearchQuery, isBackwards: boolean) => void;
+  /** Done when the match is shown, in another scene too. */
+  step: (query: SearchQuery, isBackwards: boolean) => Promise<void>;
   replaceAll: (query: SearchQuery) => void;
   /** Replace all within the open scene, so it is said and can be undone like across the book. */
   replacedInScene: (count: number, search: string) => void;
@@ -111,9 +112,9 @@ export const replaceOneAndMove: Command = (state, dispatch, view) => {
 };
 
 // Across the book Ersätt also replaces at the first click: the match chosen, or else the next one
-// in the scene; stepping on to the next scene is left to the search.
+// in the scene, from its start when none is left after the cursor. Stepping on is left to the search.
 export const replaceChosenOrNext: Command = (state, dispatch, view) => {
   if (!view) return replaceCurrent(state, dispatch);
   if (replaceCurrent(view.state, view.dispatch)) return true;
-  return findNextNoWrap(view.state, view.dispatch) && replaceCurrent(view.state, view.dispatch);
+  return findNext(view.state, view.dispatch) && replaceCurrent(view.state, view.dispatch);
 };
