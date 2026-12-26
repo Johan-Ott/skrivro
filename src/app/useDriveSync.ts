@@ -5,20 +5,23 @@ import { syncProject } from "../sync/driveSync.js";
 import { STATE_FILE } from "../sync/syncState.js";
 import { backupNow } from "./useAutoBackup.js";
 import type { WriteGuard } from "../sync/localSide.js";
-import { DriveError, googleDrive } from "../sync/googleDrive.js";
+import { googleDrive } from "../sync/googleDrive.js";
 import type { AppPreferences } from "./appPreferences.js";
 import { errorLog } from "@llkit/errorLog.js";
 import { signIn, signOut } from "./googleAccount.js";
 import { platform } from "./platform.js";
 import type { PreferenceChange } from "./useStartup.js";
 import { t } from "../i18n/i18n.js";
+import { failureMessage, isSignInGone, syncTrouble, troubleAfter } from "./sync/syncFailure.js";
+import { inSyncTurn } from "./sync/syncTurns.js";
+import { useLeavingSync } from "./sync/useLeavingSync.js";
 
 export type DriveStatus =
   | { kind: "off" }
   | { kind: "signingIn" }
   | { kind: "syncing" }
   | { kind: "done"; doneAt: number }
-  | { kind: "failed"; message: string };
+  | { kind: "failed"; message: string; isSignInGone: boolean };
 
 // A book syncs a moment after it opens and then every five minutes.
 const EVERY = 5 * 60_000;
@@ -26,10 +29,8 @@ const AFTER_OPENING = 5_000;
 
 const failure = (error: unknown): DriveStatus => ({
   kind: "failed",
-  message:
-    error instanceof DriveError && error.status === 401
-      ? t("Logga in på Google igen")
-      : String(error instanceof Error ? error.message : error),
+  message: failureMessage(error),
+  isSignInGone: isSignInGone(error),
 });
 
 // The first sync of a book that is already here may merge it with Drive's, so it is copied first.
@@ -53,6 +54,9 @@ async function syncFolders(dirs: string[], guard: WriteGuard) {
   return hasChanged;
 }
 
+const syncInTurn = (dirs: string[], guard: WriteGuard) =>
+  inSyncTurn(() => syncFolders(dirs, guard));
+
 // One object, so turning the sync off when it already is changes nothing and renders nothing.
 const OFF: DriveStatus = { kind: "off" };
 
@@ -66,6 +70,7 @@ function useSyncRun(dirs: string[], { refresh, guard }: SyncedBook) {
   const [status, setStatus] = useState<DriveStatus>(OFF);
   const isRunning = useRef(false);
   const lastRunAt = useRef<number | null>(null);
+  const failures = useRef(0);
   // "|" cannot appear in a path, so the folders make one stable key for the callback.
   const dirsKey = dirs.join("|");
   const syncNow = useCallback(async () => {
@@ -74,12 +79,15 @@ function useSyncRun(dirs: string[], { refresh, guard }: SyncedBook) {
     lastRunAt.current = Date.now();
     setStatus({ kind: "syncing" });
     try {
-      const hasChanged = await syncFolders(dirsKey.split("|"), guard);
+      const hasChanged = await syncInTurn(dirsKey.split("|"), guard);
       setStatus({ kind: "done", doneAt: Date.now() });
+      failures.current = 0;
+      syncTrouble.set(null);
       if (hasChanged) await refresh();
     } catch (error) {
       errorLog.record(`Synk: ${String(error)}`);
       setStatus(failure(error));
+      syncTrouble.set(troubleAfter(error, ++failures.current));
     } finally {
       isRunning.current = false;
     }
@@ -89,11 +97,16 @@ function useSyncRun(dirs: string[], { refresh, guard }: SyncedBook) {
 
 function useDriveConnection(
   updatePreferences: (change: PreferenceChange) => void,
-  setStatus: (status: DriveStatus) => void,
+  { setStatus, syncNow }: Pick<ReturnType<typeof useSyncRun>, "setStatus" | "syncNow">,
 ) {
   const connect = async () => {
     setStatus({ kind: "signingIn" });
-    await signIn(updatePreferences).catch((error: unknown) => setStatus(failure(error)));
+    try {
+      await signIn(updatePreferences);
+    } catch (error) {
+      return setStatus(failure(error));
+    }
+    await syncNow();
   };
   const disconnect = () => signOut(updatePreferences);
   return { connect, disconnect };
@@ -104,7 +117,10 @@ function useDriveConnection(
 function useSyncSchedule(isOn: boolean, run: ReturnType<typeof useSyncRun>) {
   const { syncNow, setStatus, lastRunAt } = run;
   useEffect(() => {
-    if (!isOn) return setStatus(OFF);
+    if (!isOn) {
+      syncTrouble.set(null);
+      return setStatus(OFF);
+    }
     // The book shows first; walking all its files at the same moment would hold it up.
     const first = setTimeout(() => void syncNow(), AFTER_OPENING);
     const timer = setInterval(() => void syncNow(), EVERY);
@@ -132,14 +148,15 @@ export function useDriveSync(
   const isAvailable = platform.googleSignIn !== undefined;
   const isOn = preferences.isDriveSyncOn && isAvailable;
   const run = useSyncRun(dirs, book);
-  const { status, setStatus, syncNow } = run;
+  const { status, syncNow } = run;
   useSyncSchedule(isOn, run);
+  useLeavingSync({ dirs, isOn }, book.guard, syncInTurn);
   return {
     isAvailable,
     isOn,
     status,
     syncNow,
-    ...useDriveConnection(updatePreferences, setStatus),
+    ...useDriveConnection(updatePreferences, run),
   };
 }
 

@@ -56,6 +56,10 @@ Run `npm run check` before saying a task is done. A Stop hook runs it too and bl
   ("(Drive date)" copy, never uploaded); project.json is merged instead (`sync/mergeProject.ts`).
   A file removed on one side goes to Drive's trash or the book's `trash/` on the other. Before
   Drive's text replaces a scene, the old text becomes a version in Versioner (`sync/localSide.ts`).
+  Text the last sync did not send (`sync/unsynced.ts`) is sent when the writer leaves the book, hides
+  the app or closes the window (`app/sync/useLeavingSync.ts`, at most 8 seconds on closing). A sync
+  that fails shows beside the book and in Inställningar, Konto (`app/sync/syncFailure.ts`): at once
+  when Google's sign-in is gone, otherwise after three failures in a row.
   Sign-in is `platform.googleSignIn`: on Android Google Play hands out access keys
   (`src-tauri/android/GoogleSignInPlugin.kt` via `google_access_token` in `src-tauri/src/google.rs`);
   on a computer Google's page opens in the browser and answers to `127.0.0.1`, and the lasting key
@@ -333,6 +337,7 @@ Run `npm run check` before saying a task is done. A Stop hook runs it too and bl
   every `t("…")` in src and fails on a missing or unused English entry. ESLint allows `t` as a
   short name (id-length exceptions) for this.
 - The language is set by `src/i18n/startLanguage.ts`, imported first in main.tsx, so lists made
-  when modules load are translated too. Changing it in Inställningar saves and reloads.
+  when modules load are translated too. The first start follows the computer's language
+  (`firstLanguage.ts`): Swedish for Scandinavians, English for everyone else. Changing it in Inställningar saves and reloads.
 - Book text is not interface text: exports use the book's language (`export/bookWords.ts`), and
   the fixed tree folders keep their Swedish titles in project.json but show translated.

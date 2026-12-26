@@ -1352,5 +1352,9 @@
   "Brödtextens typsnitt och storlek väljs i Publicera.": "The body text's typeface and size are chosen in Publish.",
   "Boken kunde inte skapas. {reason}": "The book could not be made. {reason}",
   "Boken kunde inte byta namn. {reason}": "The book could not be renamed. {reason}",
-  "Försök igen.": "Try again."
+  "Försök igen.": "Try again.",
+  "Google Drive svarade med fel {status}. Skrivro försöker igen.": "Google Drive answered with error {status}. Skrivro will try again.",
+  "Synken har stannat. Logga in på Google igen.": "Sync has stopped. Sign in to Google again.",
+  "Synken når inte Google Drive. Texten är sparad här.": "Sync cannot reach Google Drive. Your text is saved here.",
+  "Skickar det sista till Google Drive…": "Sending the last of your text to Google Drive…"
 }

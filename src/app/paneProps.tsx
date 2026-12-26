@@ -1,3 +1,4 @@
+import { syncPanes } from "./sync/syncPanes.js";
 import { saveNoteAsTemplate } from "./notes/TemplateChips.js";
 import { selectionBarOf, wordItemsOf } from "./selectionBarOf.js";
 import { PersonSecrets, SecretPanel } from "./notes/SecretPanel.js";
@@ -135,7 +136,7 @@ export function sidebarProps(app: AppState, project: Project) {
     isContentsShown: writingMode.view === "innehall",
     onShowContents: () => writingMode.setView("innehall"),
     syncReviewCount: app.syncReview.toChoose,
-    onShowSyncReview: () => writingMode.setView("synk"),
+    ...syncPanes(app),
     ...{ onShowSnapshots: app.snapshots.show, onShowDrafts: app.drafts.show },
     onOpenBeside: (id: string) =>
       app.writingMode.setBeside({ kind: "text", dir: project.dir, sceneId: id }),
@@ -204,8 +205,7 @@ export function writingAreaProps(app: AppState, project: Project) {
     today: app.today,
     treeFailure: app.treeFailure,
     manuscriptSearch: app.search.scope,
-    aside: <ReviewLayer app={app} project={project} />,
-    margin: <MarginNotes app={app} />,
+    ...{ aside: <ReviewLayer app={app} project={project} />, margin: <MarginNotes app={app} /> },
     beside: <BesidePane app={app} project={project} />,
     selectionBar: selectionBarOf(app, project),
     wordItems: wordItemsOf(app, project),

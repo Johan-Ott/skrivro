@@ -1,6 +1,7 @@
 import { platform } from "./platform.js";
 import { crashSceneId, restoreCrashText, setAsideCrashText } from "./syncRepairs.js";
 import type { Project } from "./useProject.js";
+import { syncTrouble, type SyncTrouble } from "./sync/syncFailure.js";
 import { t } from "../i18n/i18n.js";
 
 const titleOf = (project: Project, id: string) => project.summaries[id]?.title ?? t("Namnlös scen");
@@ -57,6 +58,13 @@ export function CrashDialog({
   );
 }
 
+function repairNotice({ repairCopy }: Project) {
+  if (!repairCopy) return [];
+  return [
+    t("project.json gick inte att läsa. En kopia sparades som {copy}.", { copy: repairCopy }),
+  ];
+}
+
 function notDownloadedNotice(count: number) {
   if (count === 0) return [];
   return [
@@ -66,29 +74,37 @@ function notDownloadedNotice(count: number) {
   ];
 }
 
+const TROUBLE: Record<Exclude<SyncTrouble, null>, string> = {
+  signIn: t("Synken har stannat. Logga in på Google igen."),
+  unreached: t("Synken når inte Google Drive. Texten är sparad här."),
+};
+
+const NoticeLink = ({ text, onClick }: { text: string; onClick: () => void }) => (
+  <li>
+    <button className="link-button" onClick={onClick}>
+      {text}
+    </button>
+  </li>
+);
+
 export function SyncNotices(props: {
   project: Project;
   reviewCount: number;
   onShowReview: () => void;
+  onShowSync: () => void;
 }) {
   const { project } = props;
-  const repair = project.repairCopy
-    ? [
-        t("project.json gick inte att läsa. En kopia sparades som {copy}.", {
-          copy: project.repairCopy,
-        }),
-      ]
-    : [];
-  const notices = [...repair, ...notDownloadedNotice(project.notDownloaded.length)];
-  if (notices.length === 0 && props.reviewCount === 0) return null;
+  const trouble = syncTrouble.use();
+  const notices = [...repairNotice(project), ...notDownloadedNotice(project.notDownloaded.length)];
+  if (notices.length === 0 && props.reviewCount === 0 && !trouble) return null;
   return (
     <ul className="sidebar-notices" aria-label={t("Att se över")}>
+      {trouble && <NoticeLink text={TROUBLE[trouble]} onClick={props.onShowSync} />}
       {props.reviewCount > 0 && (
-        <li>
-          <button className="link-button" onClick={props.onShowReview}>
-            {t("Från synken: {count} att se över", { count: props.reviewCount })}
-          </button>
-        </li>
+        <NoticeLink
+          text={t("Från synken: {count} att se över", { count: props.reviewCount })}
+          onClick={props.onShowReview}
+        />
       )}
       {notices.map((notice) => (
         <li key={notice}>{notice}</li>

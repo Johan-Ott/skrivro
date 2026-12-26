@@ -1,10 +1,8 @@
 import type { FileSystem } from "@llkit/storage/fileSystem.js";
-import { isTempFile } from "@llkit/storage/atomicWrite.js";
 import type { Drive, RemoteFile } from "./drive.js";
 import { filesIn } from "../storage/folderFiles.js";
 import {
   conflictCopyPath,
-  DOWNLOAD_SUFFIX,
   hashOf,
   keepVersion,
   moveToTrash,
@@ -19,12 +17,12 @@ import {
   bookFolder,
   checkFewGone,
   readState,
-  STATE_FILE,
   writeState,
   type Synced,
   type SyncState,
 } from "./syncState.js";
-import { addToSyncLog, SYNC_LOG, syncLogger, type SyncLogger } from "./syncLog.js";
+import { isLeftOut } from "./syncedPaths.js";
+import { addToSyncLog, syncLogger, type SyncLogger } from "./syncLog.js";
 import { remoteTree, type RemoteTree } from "./remoteTree.js";
 
 /** Paths inside the book folder, such as "scenes/S1.md". */
@@ -37,15 +35,6 @@ interface SyncResult {
 }
 
 const MERGED = "project.json";
-// A conflict copy stays on the device where it was made, so resolving it is not undone by a sync.
-const CONFLICT_COPY = / \(Drive \d{4}-\d\d-\d\d\)/;
-const isLeftOut = (path: string) =>
-  path === STATE_FILE ||
-  path === SYNC_LOG ||
-  isTempFile(path) ||
-  path.endsWith(DOWNLOAD_SUFFIX) ||
-  CONFLICT_COPY.test(path);
-
 interface Run {
   book: LocalBook;
   drive: Drive;

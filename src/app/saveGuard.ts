@@ -1,12 +1,16 @@
 import { installBeforeClosing } from "@llkit/updates.js";
 import { createCloseGuard } from "./closeGuard.js";
+import { syncBeforeClosing } from "./sync/closingSync.js";
 import { platform } from "./platform.js";
 
-/** The one guard of everything that is written a moment after it is changed. An update that waits
- * is installed once all of it is saved. */
+/** The one guard of everything that is written a moment after it is changed. Once all of it is
+ * saved the open book syncs, and an update that waits is installed. */
 export const saveGuard = createCloseGuard(
   (isSafeToClose) => platform.guardClose(isSafeToClose),
-  installBeforeClosing,
+  async () => {
+    await syncBeforeClosing();
+    await installBeforeClosing();
+  },
 );
 
 /** Everything waiting to be written is written now, as before another text is opened. */

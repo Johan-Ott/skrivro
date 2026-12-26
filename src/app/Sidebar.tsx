@@ -24,6 +24,7 @@ interface SidebarProps extends TreeViewProps {
   onShowShelf: () => void;
   syncReviewCount: number;
   onShowSyncReview: () => void;
+  onShowSyncSettings: () => void;
 }
 
 function useSeriesDialog(props: SidebarProps) {
@@ -131,6 +132,7 @@ export function Sidebar(props: SidebarProps) {
         project={props.project}
         reviewCount={props.syncReviewCount}
         onShowReview={props.onShowSyncReview}
+        onShowSync={props.onShowSyncSettings}
       />
     </nav>
   );

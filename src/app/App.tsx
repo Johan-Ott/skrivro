@@ -28,6 +28,7 @@ import { listenToSaves, useWritingStats } from "./useWritingStats.js";
 import { useManuscriptSearch } from "./useManuscriptSearch.js";
 import { ConfirmLayer } from "./ConfirmLayer.js";
 import { StartScreen } from "./StartScreen.js";
+import { ClosingNote } from "./sync/ClosingNote.js";
 import { useSyncReview } from "./sync/useSyncReview.js";
 import { useStartup, type PreferenceChange } from "./useStartup.js";
 import { useSnapshots } from "./snapshots/useSnapshots.js";
@@ -206,6 +207,7 @@ export function App() {
       {!project && <StartScreen app={app} />}
       <UpdateNotice />
       <ConfirmLayer />
+      <ClosingNote />
     </>
   );
 }
