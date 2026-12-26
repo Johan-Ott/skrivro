@@ -2,12 +2,11 @@ import { useRef, useState } from "react";
 import { ExportError, type Typography } from "../../export/book.js";
 import { TypstError } from "../../export/typstError.js";
 import { typstFiles, typstSource } from "../../export/typstBook.js";
-import { latestAnswer } from "../../project/rounds.js";
 import { seriesDirOf } from "../../project/series.js";
 import { bookLanguage, quoteStyleFor } from "../../project/bookLanguage.js";
 import { dayKey } from "../../project/stats.js";
 import { recordFailure } from "@llkit/errorLog.js";
-import { ebookFile, isPlain, plainFile } from "./exportFiles.js";
+import { ebookFile, isPlain, manuscriptFile, plainFile } from "./exportFiles.js";
 import type { PlainFormat } from "../../export/plainFormats.js";
 import { platform, type FileKind } from "../platform.js";
 import { appTypst } from "../typstAssets.js";
@@ -94,14 +93,8 @@ async function buildFile({ project, generalAuthor, choices, saveFields, onProgre
   }
   const material = await bookMaterial(project, generalAuthor, onProgress);
   const language = bookLanguage(project.fields);
-  if (isPlain(choices.format)) return plainFile(material, choices, language);
-  if (choices.format === "manus") {
-    const { standardManuscript } = await import("../../export/standardManuscript.js");
-    const letter = choices.hasLetterPage
-      ? await latestAnswer(platform.fileSystem, project.dir)
-      : null;
-    return standardManuscript({ ...material, ...choices, language, letter });
-  }
+  if (isPlain(choices.format)) return plainFile(project, material, choices);
+  if (choices.format === "manus") return manuscriptFile(project, material, choices);
   const extras = await withExcerpt(chosenExtras(project, choices), project, choices);
   if (choices.format === "omslag") {
     const { printCoverPdf } = await import("./printCover.js");

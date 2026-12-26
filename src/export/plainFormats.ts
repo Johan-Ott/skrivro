@@ -2,6 +2,7 @@ import type { Node } from "prosemirror-model";
 import { plainText } from "../manuscript/compare.js";
 import { serializeMarkdown } from "../manuscript/serializeMarkdown.js";
 import type { OutlineItem, Typography } from "./book.js";
+import { ownTitle } from "./bookWords.js";
 import { escapeXml, sceneXhtml } from "./xhtml.js";
 
 // The book as one Markdown, text or HTML file: for a blog, a web serial or another program.
@@ -13,11 +14,13 @@ interface PlainBook {
   author: string;
   outline: OutlineItem[];
   scenes: Map<string, Node>;
+  /** False when the book's design has no numbering. */
+  hasNumbering?: boolean;
 }
 
 const SCENE_BREAK = "* * *";
 
-const headingText = (item: Exclude<OutlineItem, { kind: "scene" }>) =>
+const numberedTitle = (item: Exclude<OutlineItem, { kind: "scene" }>) =>
   [item.kind === "part" ? `Del ${item.number}` : `${item.number}.`, item.title]
     .filter(Boolean)
     .join(item.kind === "part" ? " · " : " ");
@@ -30,6 +33,7 @@ function blocks(
 ) {
   const out: string[] = [];
   let isAfterScene = false;
+  const headingText = book.hasNumbering === false ? ownTitle : numberedTitle;
   for (const item of book.outline) {
     if (item.kind === "scene") {
       const doc = book.scenes.get(item.id);
@@ -37,10 +41,13 @@ function blocks(
       if (isAfterScene) out.push(SCENE_BREAK);
       out.push(scene(doc));
       isAfterScene = true;
-    } else {
-      out.push(heading(item.kind === "part" ? 2 : 3, headingText(item)));
-      isAfterScene = false;
+      continue;
     }
+    // Without a heading the scenes on both sides still need a break between them.
+    const title = headingText(item);
+    if (!title) continue;
+    out.push(heading(item.kind === "part" ? 2 : 3, title));
+    isAfterScene = false;
   }
   return out;
 }

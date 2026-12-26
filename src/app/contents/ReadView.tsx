@@ -8,7 +8,7 @@ import { useEscape } from "@llkit/keys.js";
 import { useBookPages, type PageLayout } from "./bookPages.js";
 import { ReadSelection, type ReadSaving } from "./ReadSelection.js";
 import { SceneText, useSceneDocs, type Docs } from "./sceneDocs.js";
-import { chapterLabel } from "../bookLook.js";
+import { chapterLabel, chapterTitle } from "../bookLook.js";
 import { FRONT_PAGES, ReadFront } from "./ReadFront.js";
 import { t } from "../../i18n/i18n.js";
 
@@ -33,6 +33,7 @@ function ReadScene(props: {
   fields: Project["fields"];
 }) {
   const { scene, doc } = props;
+  const title = chapterTitle(props.fields, scene.chapter?.title ?? "");
   const opens = scene.chapter?.isFirstScene === true;
   return (
     <section
@@ -44,7 +45,7 @@ function ReadScene(props: {
           <span className="read-chapter-number">
             {chapterLabel(props.fields, scene.chapter.number, scene.chapter.title)}
           </span>
-          <h2 className="read-chapter-title">{scene.chapter.title}</h2>
+          {title && <h2 className="read-chapter-title">{title}</h2>}
         </header>
       )}
       <SceneText doc={doc} />
@@ -74,10 +75,12 @@ function PageChrome(props: {
   pages: number[];
   layout: PageLayout;
   scenes: ReadingScene[];
-  title: string;
+  project: Project;
 }) {
   const heads = (page: number) =>
-    page % 2 === 0 ? (chapterAt(props.scenes, props.layout, page)?.title ?? "") : props.title;
+    page % 2 === 0
+      ? chapterTitle(props.project.fields, chapterAt(props.scenes, props.layout, page)?.title ?? "")
+      : props.project.name;
   const isText = (page: number) => page >= FRONT_PAGES && page < props.layout.count;
   return props.pages.map((page) => (
     <div key={page} className="read-page" aria-hidden="true">
@@ -199,7 +202,7 @@ export function ReadView(props: ReadViewProps) {
       <div className="read-stage">
         <TurnButton step={-1} onTurn={turn} />
         <div className={perSpread === 1 ? "read-spread single" : "read-spread"}>
-          <PageChrome pages={pages} layout={layout} scenes={scenes} title={project.name} />
+          <PageChrome {...{ pages, layout, scenes, project }} />
           <BookFlow {...{ flow, scenes, docs, first, project }} author={props.author} />
         </div>
         <TurnButton step={1} onTurn={turn} />

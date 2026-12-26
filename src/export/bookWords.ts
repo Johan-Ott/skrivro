@@ -2,6 +2,8 @@ import { romanNumeral } from "../project/treeLabels.js";
 import type { OutlineItem } from "./book.js";
 import type { ChapterLabel } from "./bookDesign.js";
 
+export type Opening = Extract<OutlineItem, { kind: "part" | "chapter" }>;
+
 interface BookWords {
   part: string;
   chapter: string;
@@ -128,37 +130,47 @@ const WORDS: Record<string, BookWords> = {
 export const bookWords = (language: string): BookWords =>
   WORDS[language] ?? (WORDS["sv-SE"] as BookWords);
 
-export function headingLabel(
-  item: Extract<OutlineItem, { kind: "part" | "chapter" }>,
-  language: string,
-) {
+export function headingLabel(item: Opening, language: string) {
   const words = bookWords(language);
   return item.kind === "part"
     ? `${words.part} ${romanNumeral(item.number)}`
     : `${words.chapter} ${item.number}`;
 }
 
-/** What a designed book prints above a title; a part always says which part it is. */
-export function designedLabel(
-  item: Extract<OutlineItem, { kind: "part" | "chapter" }>,
-  language: string,
-  style: ChapterLabel,
-): string | null {
+/** What a designed book prints above a title; without numbering neither parts nor chapters say. */
+export function designedLabel(item: Opening, language: string, style: ChapterLabel): string | null {
+  if (style === "ingen") return null;
   if (item.kind === "part" || style === "ord") return headingLabel(item, language);
   if (style === "siffra") return String(item.number);
-  if (style === "romersk") return romanNumeral(item.number);
-  return null;
+  return romanNumeral(item.number);
 }
 
 /** A title that only repeats its label, as a new book's "Kapitel 1", is printed once. */
 export const titleBesideLabel = (title: string, label: string | null) =>
   title === label ? "" : title;
 
-/** The contents' line for a part or chapter: the label and the title, or what there is. */
-export function contentsLabel(
-  item: Extract<OutlineItem, { kind: "part" | "chapter" }>,
-  language: string,
-) {
+// In any language: a book made in one can be given another, and keeps its first titles.
+const labelOnly = (kind: "part" | "chapter") => {
+  const words = Object.values(WORDS).map((each) => each[kind]);
+  return new RegExp(`^(${words.join("|")})\\s+(\\d+|[ivxl]+)$`, "i");
+};
+const LABEL_ONLY = { part: labelOnly("part"), chapter: labelOnly("chapter") };
+
+/** The title the writer gave; "" for one that only numbers it, as "Kapitel 1" or "Del II". */
+export const ownTitle = ({ kind, title }: Pick<Opening, "kind" | "title">) =>
+  LABEL_ONLY[kind].test(title.trim()) ? "" : title;
+
+/** A part's or chapter's heading as the book prints it; without numbering only its own title. */
+export function printedHeading(item: Opening, language: string, style: ChapterLabel) {
+  const label = designedLabel(item, language, style);
+  const title = style === "ingen" ? ownTitle(item) : titleBesideLabel(item.title, label);
+  return { label, title };
+}
+
+/** The contents' line for a part or chapter: the label and the title, or what there is.
+ *  Without numbering a line with no title of its own keeps the number, so it can be found. */
+export function contentsLabel(item: Opening, language: string, style: ChapterLabel = "ord") {
+  if (style === "ingen") return ownTitle(item) || String(item.number);
   const label = headingLabel(item, language);
   const title = titleBesideLabel(item.title, label);
   return title ? `${label}. ${title}` : label;

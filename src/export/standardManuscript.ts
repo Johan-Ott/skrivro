@@ -14,7 +14,7 @@ import {
 import type { Node } from "prosemirror-model";
 import type { BookDetails, OutlineItem, Typography } from "./book.js";
 import { runs, type TextSettings, type WordNotes } from "./wordRuns.js";
-import { bookWords, headingLabel, roundedWords, titleBesideLabel } from "./bookWords.js";
+import { bookWords, printedHeading, roundedWords, type Opening } from "./bookWords.js";
 import { letterPage } from "./letterPage.js";
 import { sceneEndMark, sceneStartMark } from "./sceneMarks.js";
 import { listItem, listNumbering, LIST_STYLES, type WordLists } from "./wordLists.js";
@@ -26,6 +26,8 @@ interface ManuscriptInput {
   typography: Typography;
   language: string;
   hasTitlePage: boolean;
+  /** False when the book's design has no numbering; a manuscript else always says "Kapitel 1". */
+  hasNumbering?: boolean;
   /** To an editor: a first page with the writer's answer and room for the editor's letter. */
   letter?: string[] | null;
 }
@@ -134,13 +136,12 @@ function headingLevel(item: OutlineItem, hasParts: boolean) {
   return item.kind === "chapter" && hasParts ? HeadingLevel.HEADING_2 : HeadingLevel.HEADING_1;
 }
 
-function headingParagraphs(
-  item: Extract<OutlineItem, { kind: "part" | "chapter" }>,
-  language: string,
-  hasParts: boolean,
-) {
-  const label = headingLabel(item, language);
-  const title = titleBesideLabel(item.title, label);
+function headingParagraphs(item: Opening, input: ManuscriptInput, hasParts: boolean) {
+  const { language, hasNumbering = true } = input;
+  const { label, title } = printedHeading(item, language, hasNumbering ? "ord" : "ingen");
+  const lines = [label, title].filter(Boolean) as string[];
+  // A chapter without a heading still starts its own page.
+  if (lines.length === 0) return [new Paragraph({ pageBreakBefore: true })];
   // One heading in Word's own style, label and title on two lines, so its navigation lists it.
   return [
     new Paragraph({
@@ -148,19 +149,19 @@ function headingParagraphs(
       alignment: AlignmentType.CENTER,
       pageBreakBefore: true,
       spacing: { before: HEADING_DROP },
-      children: [new TextRun(label), ...(title ? [new TextRun({ text: title, break: 1 })] : [])],
+      children: lines.map((text, index) => new TextRun({ text, break: index })),
     }),
   ];
 }
 
 function bodyParagraphs(input: ManuscriptInput, notes: WordNotes): Paragraph[] {
-  const { outline, scenes, typography, language } = input;
+  const { outline, scenes, typography } = input;
   const settings = { typography, notes, lists: { count: 0 } };
   const hasParts = outline.some((item) => item.kind === "part");
   const paragraphs: Paragraph[] = [];
   let previous: OutlineItem["kind"] | null = null;
   for (const item of outline) {
-    if (item.kind !== "scene") paragraphs.push(...headingParagraphs(item, language, hasParts));
+    if (item.kind !== "scene") paragraphs.push(...headingParagraphs(item, input, hasParts));
     else {
       const doc = scenes.get(item.id);
       if (previous === "scene") paragraphs.push(centered(SCENE_BREAK));

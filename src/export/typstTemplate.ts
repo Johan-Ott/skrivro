@@ -106,7 +106,7 @@ const CLASSIC_PARTS = `#let scenbrytning(mark) = align(center, block(above: 1.4e
   pagebreak(weak: true, to: chapter-start)
   // Its sheet from 0 and its printed number, so Publicera can turn to it and name its page.
   context [#metadata((sheet: here().page() - 1, folio: counter(page).get().first())) <opening>]
-  chapter-title.update(if title == none { toc } else { title })
+  chapter-title.update(if title != none { title } else if label != none { toc })
   heading(level: 1, toc)
   for shown in layout.pictures { picture-at(shown) }
   v(layout.drop)

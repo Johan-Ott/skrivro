@@ -111,6 +111,8 @@ export const DEFAULT_DESIGN: BookDesign = {
   looks: looksOf(undefined),
 };
 
+export const hasNumbering = (design: BookDesign) => design.chapterLabel !== "ingen";
+
 const CHAPTER_STARTS: ChapterStart[] = ["valfri", "hoger"];
 export const HEADER_CONTENTS: HeaderContent[] = ["titel", "forfattare", "kapitel", "inget"];
 export const CHAPTER_LABELS: ChapterLabel[] = ["ord", "siffra", "romersk", "ingen"];

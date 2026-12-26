@@ -1,6 +1,6 @@
 import type { OutlineItem } from "./book.js";
 import { BREAK_PICTURE, DEFAULT_DESIGN, type BookDesign } from "./bookDesign.js";
-import { contentsLabel, designedLabel, titleBesideLabel } from "./bookWords.js";
+import { printedHeading } from "./bookWords.js";
 import { imageSize } from "./imageSize.js";
 import { looksCss } from "./styleLooks.js";
 import { openingOf } from "./typstOpening.js";
@@ -108,14 +108,13 @@ function openingPictures(item: Opening, look: EpubDesign) {
 
 /** The chapter's opening: its pictures, label, title, subtitle and epigraph. */
 export function openingHtml(item: Opening, language: string, look: EpubDesign) {
-  const label = designedLabel(item, language, look.design.chapterLabel);
-  const title = titleBesideLabel(item.title, label);
+  const { label, title } = printedHeading(item, language, look.design.chapterLabel);
   const parts = [
     label ? `<span class="label">${escapeXml(label)}</span>` : "",
     title ? `<span class="title">${escapeXml(title)}</span>` : "",
     item.subtitle ? `<span class="subtitle">${escapeXml(item.subtitle)}</span>` : "",
   ].filter(Boolean);
-  const heading = `<h1>${parts.join("<br />") || escapeXml(contentsLabel(item, language))}</h1>`;
+  const heading = parts.length ? `<h1>${parts.join("<br />")}</h1>` : "";
   const pictures = openingPictures(item, look);
   return `<div class="opening opening-${pictures.align}">${pictures.html}${heading}${epigraph(item)}</div>`;
 }

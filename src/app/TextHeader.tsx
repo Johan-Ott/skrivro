@@ -4,7 +4,7 @@ import { withNodeText } from "../project/contents.js";
 import { findNode, type TreeNode } from "../project/tree.js";
 import { chapterOf, type SceneChapter } from "../project/treeLabels.js";
 import type { Project } from "./useProject.js";
-import { chapterLabel, isBareNumber } from "./bookLook.js";
+import { chapterLabel, chapterTitle, isBareNumber, placeInBook } from "./bookLook.js";
 import { PartPage } from "./PartPage.js";
 import { t } from "../i18n/i18n.js";
 
@@ -49,9 +49,7 @@ function headingOf(project: Project, sceneId: string) {
   const chapter = chapterOf(project.tree, sceneId);
   const title = project.summaries[sceneId]?.title ?? "";
   const whenId = chapter?.id ?? sceneId;
-  const place = chapter
-    ? t("Kapitel {number} · {title}", { number: chapter.number, title })
-    : title;
+  const place = chapter ? placeInBook(project.fields, chapter.number, title) : title;
   return { chapter, place, whenId, when: findNode(project.tree, whenId)?.node.when ?? "" };
 }
 
@@ -86,6 +84,21 @@ function ChapterTask(
 }
 
 // The number shows only with book type, as the printed book numbers it above the title.
+function ChapterHeading({ fields, chapter }: Pick<Project, "fields"> & { chapter: SceneChapter }) {
+  const label = chapterLabel(fields, chapter.number, chapter.title);
+  const title = chapterTitle(fields, chapter.title);
+  return (
+    <>
+      {label && (
+        <span className={isBareNumber(fields) ? "chapter-number bare" : "chapter-number"}>
+          {label}
+        </span>
+      )}
+      {title && <h1 className="chapter-title">{title}</h1>}
+    </>
+  );
+}
+
 function ChapterOpening(
   props: Pick<TextHeaderProps, "project" | "onChangeTree"> & {
     chapter: SceneChapter;
@@ -94,17 +107,10 @@ function ChapterOpening(
   },
 ) {
   const { chapter, project } = props;
-  const fields = project.fields;
-  const label = chapterLabel(fields, chapter.number, chapter.title);
   return (
     <>
       <PartPage project={project} chapterId={chapter.id} onChangeTree={props.onChangeTree} />
-      {label && (
-        <span className={isBareNumber(fields) ? "chapter-number bare" : "chapter-number"}>
-          {label}
-        </span>
-      )}
-      <h1 className="chapter-title">{chapter.title}</h1>
+      <ChapterHeading fields={project.fields} chapter={chapter} />
       {props.hasTask && (
         <ChapterTask
           project={project}
