@@ -191,10 +191,11 @@ export function ProjectScreen({ app, project }: ScreenProps) {
     : undefined;
   const classes = screenClasses(writingMode, isPublishing, arrivingText.use());
   const leftIn = useLeftPerScene(app, project);
+  const sidebar = { ...sidebarProps(app, project), pageOf, leftIn, onRenameBook: menu.rename };
   return (
     <div className={classes.filter(Boolean).join(" ")}>
       <ScreenTopbar app={app} project={project} {...menu.openers} />
-      {!isPublishing && <Sidebar {...sidebarProps(app, project)} pageOf={pageOf} leftIn={leftIn} />}
+      {!isPublishing && <Sidebar {...sidebar} />}
       <div className="sidebar-backdrop" onClick={() => writingMode.setSidebarOpen(false)} />
       <MainCard app={app} project={project} pageMap={pageMap} />
       {isPublishing && (

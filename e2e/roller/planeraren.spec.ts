@@ -55,7 +55,7 @@ test("a planner lays out a book, keeps her characters, and plans it in Innehåll
   await page.keyboard.press("Escape");
 
   // Innehåll: what happens in the first chapter, and when.
-  await page.getByRole("button", { name: "Saltet" }).click();
+  await sidebar(page).getByRole("button", { name: "Saltet" }).click();
   const contents = page.locator(".contents-view");
   await contents.getByLabel("Vad händer?").first().fill("Sigrid kommer till ön.");
   await contents.getByLabel("Vad händer?").first().press("Enter");
@@ -67,7 +67,7 @@ test("a planner lays out a book, keeps her characters, and plans it in Innehåll
   // Everything planned is still there after the book is closed and opened again.
   await page.keyboard.press("ControlOrMeta+Shift+O");
   await page.getByText("Saltet").first().click();
-  await page.getByRole("button", { name: "Saltet" }).click();
+  await sidebar(page).getByRole("button", { name: "Saltet" }).click();
   await expect(page.locator(".contents-view").getByLabel("Vad händer?").first()).toHaveValue(
     "Sigrid kommer till ön.",
   );

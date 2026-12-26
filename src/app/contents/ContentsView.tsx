@@ -7,6 +7,7 @@ import type { PageMap } from "../../project/pageMap.js";
 import type { Stats } from "../../project/stats.js";
 import type { TreeNode } from "../../project/tree.js";
 import type { Project } from "../useProject.js";
+import { useRenameBook } from "../shelf/useRenameBook.js";
 import { BookMeta, PageGrid, TasksLink } from "./BookOverview.js";
 import { ContentsBar, type ContentsShown } from "./ContentsBar.js";
 import { TempoView } from "./TempoView.js";
@@ -20,6 +21,7 @@ export interface ContentsProps {
   onChangeTree: (tree: TreeNode[]) => void;
   onSaveFields: (fields: Record<string, unknown>) => void;
   onSetStatus: (sceneIds: string[], status: SceneStatus) => void;
+  onRenameBook: (title: string) => void;
   onReadBook: () => void;
   /** The drafts of the whole book. */
   onShowDrafts: () => void;
@@ -36,10 +38,23 @@ export interface ContentsProps {
   };
 }
 
+// The title is where a writer looks to change it, so a click on it does.
+function BookHeading({ project, onRenameBook }: ContentsProps) {
+  const rename = useRenameBook(project.name, onRenameBook);
+  return (
+    <h1>
+      <button className="contents-book-title" title={t("Byt namn på boken")} onClick={rename.open}>
+        {project.name}
+      </button>
+      {rename.layer}
+    </h1>
+  );
+}
+
 function ContentsHeader(props: ContentsProps) {
   return (
     <header className="contents-header">
-      <h1>{props.project.name}</h1>
+      <BookHeading {...props} />
       <BookMeta project={props.project} pageMap={props.pageMap} stats={props.stats} />
       <span className="contents-links">
         <TasksLink project={props.project} onOpen={props.onShowTasks} />

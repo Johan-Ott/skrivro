@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { openExample } from "./helpers";
+import { openExample, sidebar } from "./helpers";
 
 test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 820 });
@@ -96,4 +96,68 @@ test("a book that cannot be made is told over Ny bok, which keeps its answers", 
 
   await expect(page.getByRole("alert")).toContainText("Boken kunde inte skapas. Filen används");
   await expect(title).toHaveValue("Isen");
+});
+
+const titleInSidebar = (page: Page) => sidebar(page).locator(".book-title-button");
+
+const chooseRename = (page: Page) =>
+  page.getByRole("menuitem", { name: "Byt namn på boken…" }).click();
+
+const WAYS_TO_RENAME: [string, (page: Page) => Promise<void>][] = [
+  [
+    "the menu beside its title",
+    async (page) => {
+      await sidebar(page).getByRole("button", { name: "Lägg till", exact: true }).click();
+      await chooseRename(page);
+    },
+  ],
+  [
+    "a right-click on its title",
+    async (page) => {
+      await titleInSidebar(page).click({ button: "right" });
+      await chooseRename(page);
+    },
+  ],
+  ["a double-click on its title", (page) => titleInSidebar(page).dblclick()],
+  [
+    "the heading in Innehåll",
+    async (page) => {
+      await titleInSidebar(page).click();
+      await page.getByRole("heading", { level: 1 }).getByRole("button").click();
+    },
+  ],
+  [
+    "Boken in the top bar's menu",
+    async (page) => {
+      await page.getByRole("button", { name: "Meny", exact: true }).click();
+      await page.getByRole("menuitem", { name: /^Boken\W*$/ }).click();
+      await chooseRename(page);
+    },
+  ],
+];
+
+for (const [way, start] of WAYS_TO_RENAME) {
+  test(`an open book is renamed from ${way}, and keeps the name on the shelf`, async ({ page }) => {
+    await start(page);
+    await expect(page.getByRole("dialog", { name: "Byt namn på boken" })).toBeVisible();
+    await page.keyboard.press("ControlOrMeta+a");
+    await page.keyboard.type("Isen");
+    await page.keyboard.press("Enter");
+
+    await expect(titleInSidebar(page)).toHaveText("Isen");
+    await showShelf(page);
+    await expect(page.locator(".book").first()).toContainText("Isen");
+  });
+}
+
+test("an open book is renamed on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole("button", { name: "Meny", exact: true }).click();
+  await page.getByRole("menuitem", { name: /^Boken\W*$/ }).click();
+  await page.getByRole("menuitem", { name: "Byt namn på boken…" }).click();
+
+  await page.getByRole("dialog").getByRole("textbox").fill("Isen");
+  await page.getByRole("button", { name: "Byt namn", exact: true }).click();
+
+  await expect(page.getByText("Isen", { exact: true }).first()).toBeVisible();
 });
