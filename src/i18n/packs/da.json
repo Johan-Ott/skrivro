@@ -564,10 +564,10 @@
   "Så skyddas texten": "Sådan beskyttes teksten",
   "Allt sparas inom en sekund medan du skriver.": "Alt gemmes inden for et sekund, mens du skriver.",
   "Versioner: varje text sparas som en ny version vid större ändringar. Meny, Kopior och export, Versioner av den här texten.": "Versioner: hver tekst gemmes som en ny version ved større ændringer. Menu, Kopier og eksport, Versioner af denne tekst.",
-  "Säkerhetskopior: hela boken kopieras när den öppnas och var halvtimme. Meny, Kopior och export, Säkerhetskopior.": "Sikkerhedskopier: hele bogen kopieres, når den åbnes, og hver halve time. Menu, Kopier og eksport, Sikkerhedskopier.",
+  "Säkerhetskopior: hela boken kopieras när den öppnas och var halvtimme. De finns under Säkerhetskopior i menyn bakom logotypen, på telefonen under Meny, Kopior och export.": "Sikkerhedskopier: hele bogen kopieres, når den åbnes, og hver halve time. De findes under Sikkerhedskopier i menuen bag logoet, på telefonen under Menu, Kopier og eksport.",
   "Windows kan varna för en okänd utgivare när du installerar. Välj Mer info och sedan Kör ändå.": "Windows kan advare om en ukendt udgiver, når du installerer. Vælg Flere oplysninger og derefter Kør alligevel.",
   "Hittar du något fel?": "Finder du en fejl?",
-  "Meny, Hjälp, Skicka feedback. Allt läses, och små saker är lika välkomna som stora.": "Menu, Hjælp, Send feedback. Alt bliver læst, og små ting er lige så velkomne som store.",
+  "Välj Skicka feedback i menyn bakom logotypen, på telefonen under Meny, Hjälp. Allt läses, och små saker är lika välkomna som stora.": "Vælg Send feedback i menuen bag logoet, på telefonen under Menu, Hjælp. Alt bliver læst, og små ting er lige så velkomne som store.",
   "Hjälp": "Hjælp",
   "Egen sida": "Egen side",
   "Bildtext": "Billedtekst",
@@ -1196,5 +1196,7 @@
   "Som brödtexten": "Som brødteksten",
   "Som från början": "Som fra start",
   "Så här står stilens text i boken.": "Sådan står typografiens tekst i bogen.",
-  "Brödtextens typsnitt och storlek väljs i Publicera.": "Brødtekstens skrifttype og størrelse vælges i Udgiv."
+  "Brödtextens typsnitt och storlek väljs i Publicera.": "Brødtekstens skrifttype og størrelse vælges i Udgiv.",
+  "Automatisk": "Automatisk",
+  "Manuell": "Manuel"
 }

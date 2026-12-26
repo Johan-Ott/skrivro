@@ -566,10 +566,10 @@
   "Så skyddas texten": "How your text is kept safe",
   "Allt sparas inom en sekund medan du skriver.": "Everything is saved within a second as you write.",
   "Versioner: varje text sparas som en ny version vid större ändringar. Meny, Kopior och export, Versioner av den här texten.": "Versions: each text is saved as a new version after larger changes. Menu, Copies and export, Versions of this text.",
-  "Säkerhetskopior: hela boken kopieras när den öppnas och var halvtimme. Meny, Kopior och export, Säkerhetskopior.": "Backups: the whole book is copied when it opens and every half hour. Menu, Copies and export, Backups.",
+  "Säkerhetskopior: hela boken kopieras när den öppnas och var halvtimme. De finns under Säkerhetskopior i menyn bakom logotypen, på telefonen under Meny, Kopior och export.": "Backups: the whole book is copied when it opens and every half hour. They are under Backups in the menu behind the logo, on the phone under Menu, Copies and export.",
   "Windows kan varna för en okänd utgivare när du installerar. Välj Mer info och sedan Kör ändå.": "Windows may warn about an unknown publisher when you install. Choose More info, then Run anyway.",
   "Hittar du något fel?": "Found something wrong?",
-  "Meny, Hjälp, Skicka feedback. Allt läses, och små saker är lika välkomna som stora.": "Menu, Help, Send feedback. Everything is read, and small things are as welcome as big ones.",
+  "Välj Skicka feedback i menyn bakom logotypen, på telefonen under Meny, Hjälp. Allt läses, och små saker är lika välkomna som stora.": "Choose Send feedback in the menu behind the logo, on the phone under Menu, Help. Everything is read, and small things are as welcome as big ones.",
   "Hjälp": "Help",
   "Egen sida": "Own page",
   "Bildtext": "Caption",
@@ -1341,5 +1341,7 @@
   "Som brödtexten": "As the body text",
   "Som från början": "As at first",
   "Så här står stilens text i boken.": "This is how the style's text stands in the book.",
-  "Brödtextens typsnitt och storlek väljs i Publicera.": "The body text's typeface and size are chosen in Publish."
+  "Brödtextens typsnitt och storlek väljs i Publicera.": "The body text's typeface and size are chosen in Publish.",
+  "Automatisk": "Automatic",
+  "Manuell": "Manual"
 }

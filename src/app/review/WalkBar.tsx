@@ -1,14 +1,17 @@
 import { TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
+import { useRef } from "react";
 import { useEditorState } from "../../editor/editorStore.js";
 import type { AppState } from "../App.js";
 import { sendToEditor } from "../exporting/collaboration.js";
+import { useFolding } from "../RowOverflow.js";
 import { usePhone } from "../phone/usePhone.js";
 import type { Project } from "../useProject.js";
 import { startWalk } from "./Letter.js";
 import { currentCard } from "./marginPlacement.js";
 import { useEditorsFile } from "./RevisionImport.js";
 import { countParts, firstName, totalOf } from "./roundWords.js";
+import { WalkBarEnd } from "./WalkBarEnd.js";
 import type { ShownRound } from "./useRounds.js";
 import { DRAFT_ID } from "./useComments.js";
 import { formatNumber, t } from "../../i18n/i18n.js";
@@ -77,15 +80,16 @@ export const Arrow = (props: { path: string; label: string; onClick: () => void 
   </button>
 );
 
-function Walk({ app }: { app: AppState }) {
-  const walk = useWalk(app);
+function Walk({ walk }: { walk: ReturnType<typeof useWalk> }) {
   const total = walk.marks.length;
   return (
     <span className="walk-bar-walk">
       <b>{t("Genomgång")}</b>
-      <Arrow path={ARROWS.previous} label={t("Föregående")} onClick={walk.previous} />
+      {total > 0 && (
+        <Arrow path={ARROWS.previous} label={t("Föregående")} onClick={walk.previous} />
+      )}
       <span className="walk-bar-place">{walkText(total, walk.passed)}</span>
-      <Arrow path={ARROWS.next} label={t("Nästa")} onClick={walk.next} />
+      {total > 0 && <Arrow path={ARROWS.next} label={t("Nästa")} onClick={walk.next} />}
       {total > 0 && <span className="walk-bar-counts">{countsText(walk.marks)}</span>}
     </span>
   );
@@ -115,61 +119,29 @@ function RoundStart({
   );
 }
 
-// Once read, the letter opens again from here.
-function LetterAgain({ app }: { app: AppState }) {
-  const { rounds, shown, open } = app.rounds;
-  const latest = rounds.at(-1);
-  if (shown || !latest) return null;
-  return (
-    <button className="link-button" onClick={() => open(rounds.length - 1)}>
-      {t("Brev från {name}", { name: firstName(latest) })}
-    </button>
-  );
-}
-
-// Manus reads as the writer writes; Bok as the page will look, in the book's type.
-function ReadAs({ app }: { app: AppState }) {
-  const { settings, onChangeSettings } = app.writingMode;
-  const option = (label: string, bookType: boolean) => (
-    <button
-      role="radio"
-      aria-checked={settings.bookType === bookType}
-      onClick={() => onChangeSettings((current) => ({ ...current, bookType }))}
-    >
-      {label}
-    </button>
-  );
-  return (
-    <div className="segmented small" role="radiogroup" aria-label={t("Läs som")}>
-      {option(t("Manus"), false)}
-      {option(t("Bok"), true)}
-    </div>
-  );
-}
-
 function ShownWalkBar({ app, project }: { app: AppState; project: Project }) {
   const editorsFile = useEditorsFile(app, project);
   const { shown } = app.rounds;
-  const send = () => sendToEditor(project, app.zip.run);
+  const walk = useWalk(app);
+  const row = useRef<HTMLDivElement>(null);
+  const content = `${walkText(walk.marks.length, walk.passed)} ${countsText(walk.marks)}`;
+  const isFolded = useFolding(row, `${content} ${shown?.number ?? ""}`) > 0;
   return (
     <>
       <div
-        className="selection-bar fixed walk-bar"
+        ref={row}
+        className={`selection-bar fixed walk-bar${isFolded ? " tight" : ""}`}
         role="toolbar"
         aria-label={t("Genomgång")}
         onMouseDown={(event) => event.preventDefault()}
       >
-        {shown ? <RoundStart app={app} project={project} shown={shown} /> : <Walk app={app} />}
-        <span className="walk-bar-end">
-          <ReadAs app={app} />
-          <LetterAgain app={app} />
-          <button className="link-button" onClick={editorsFile.open}>
-            {t("Läs in redaktörens fil…")}
-          </button>
-          <button className="button small secondary" onClick={send}>
-            {t("Skicka till redaktör…")}
-          </button>
-        </span>
+        {shown ? <RoundStart app={app} project={project} shown={shown} /> : <Walk walk={walk} />}
+        <WalkBarEnd
+          app={app}
+          isFolded={isFolded}
+          onReadIn={editorsFile.open}
+          onSend={() => sendToEditor(project, app.zip.run)}
+        />
       </div>
       {editorsFile.layer}
     </>

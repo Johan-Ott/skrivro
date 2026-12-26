@@ -192,12 +192,12 @@ function switchEntries({
     command(`${label} ${onOff(settings[key])}`, () => change(changeTo({ [key]: !settings[key] })));
   return [
     ...(Object.keys(THEME_LABELS) as Theme[]).map((theme) =>
-      command(`Utseende: ${THEME_LABELS[theme]}`, () => change(changeTo({ theme }))),
+      command(`${t("Utseende")}: ${THEME_LABELS[theme]}`, () => change(changeTo({ theme }))),
     ),
     flip(t("Indrag första rad"), "indent"),
     flip(t("Skrivraden mitt på skärmen"), "typewriter"),
     ...FOCUS_MODES.map(([focus, label]) =>
-      command(`Fokus: ${label}`, () => change(changeTo({ focus }))),
+      command(`${t("Fokus")}: ${label}`, () => change(changeTo({ focus }))),
     ),
     command(t("Bokhylla"), showShelf),
     ...(chooseFolder ? [command(t("Öppna projektmapp…"), chooseFolder)] : []),
