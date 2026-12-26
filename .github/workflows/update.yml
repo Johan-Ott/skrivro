@@ -26,4 +26,14 @@ jobs:
         with: { node-version: 22, cache: npm }
       - uses: dtolnay/rust-toolchain@stable
       - run: npm ci
+      - uses: actions/cache/restore@v4
+        with:
+          path: src-tauri/target
+          key: update-${{ hashFiles('src-tauri/Cargo.lock') }}
       - run: node scripts/try-update.mjs
+      - uses: actions/cache/save@v4
+        if: always()
+        continue-on-error: true
+        with:
+          path: src-tauri/target
+          key: update-${{ hashFiles('src-tauri/Cargo.lock') }}

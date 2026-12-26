@@ -1,7 +1,7 @@
 // Windows: a real old Skrivro, under an identifier of its own, updates itself from this computer
 // in the three ways an update is installed. Run by .github/workflows/update.yml.
 import { execFileSync, spawn } from "node:child_process";
-import { cpSync, existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -12,7 +12,9 @@ const OLD = "90.0.0";
 const NEW = "90.0.1";
 const NAME = "Skrivro Uppdateringsprov";
 const SERVER_PORT = 8765;
-const WEBVIEW_PORT = 9335;
+// The port Skrivro opens itself, when asked by a file in its own folder (src-tauri/src/remote.rs).
+const WEBVIEW_PORT = 9334;
+const ID = "se.skrivro.uppdateringsprov";
 const BUNDLES = "src-tauri/target/release/bundle/nsis";
 
 const work = mkdtempSync(join(tmpdir(), "skrivro-update-"));
@@ -45,10 +47,9 @@ function build(version, key) {
     dangerousInsecureTransportProtocol: true,
   };
   const bundle = { active: true, targets: ["nsis"], createUpdaterArtifacts: true };
-  const identifier = "se.skrivro.uppdateringsprov";
   writeFileSync(
     config,
-    JSON.stringify({ version, productName: NAME, identifier, bundle, plugins: { updater } }),
+    JSON.stringify({ version, productName: NAME, identifier: ID, bundle, plugins: { updater } }),
   );
   npx(["tauri", "build", "--config", config], {
     TAURI_SIGNING_PRIVATE_KEY: readFileSync(key.path, "utf8"),
@@ -60,13 +61,17 @@ function build(version, key) {
   return { installer, signature: readFileSync(`${built}.sig`, "utf8") };
 }
 
+let downloads = 0;
+
 function serve({ installer, signature }) {
   const url = `http://127.0.0.1:${SERVER_PORT}/setup.exe`;
   const platforms = { "windows-x86_64": { signature, url } };
   const latest = JSON.stringify({ version: NEW, notes: "- Prov", platforms });
-  return createServer((request, response) =>
-    response.end(request.url === "/setup.exe" ? readFileSync(installer) : latest),
-  ).listen(SERVER_PORT, "127.0.0.1");
+  return createServer((request, response) => {
+    const isInstaller = request.url === "/setup.exe";
+    if (isInstaller) response.on("finish", () => downloads++);
+    response.end(isInstaller ? readFileSync(installer) : latest);
+  }).listen(SERVER_PORT, "127.0.0.1");
 }
 
 const exe = () => join(installDir, "skrivro.exe");
@@ -83,48 +88,56 @@ async function startOld(installer) {
   await until("Skrivro är stängt", () => running() === 0);
   execFileSync(installer, ["/S"]);
   await until(`${OLD} är installerad`, () => installed().startsWith(OLD));
+  downloads = 0;
   start();
 }
 
-function start() {
-  const port = `--remote-debugging-port=${WEBVIEW_PORT}`;
-  const env = { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: port };
-  spawn(exe(), [], { env, detached: true, stdio: "ignore" }).unref();
+const start = () => spawn(exe(), [], { detached: true, stdio: "ignore" }).unref();
+
+// The app checks the signature and remembers the update a moment after the last byte.
+async function untilFetched() {
+  await until("den nya är hämtad", () => downloads > 0);
+  await wait(10_000);
 }
 
 async function connect() {
-  let browser;
+  let page;
   const isOpen = async () => {
-    browser = await chromium.connectOverCDP(`http://127.0.0.1:${WEBVIEW_PORT}`).catch(() => null);
-    return Boolean(browser?.contexts()[0]?.pages()[0]);
+    const address = `http://127.0.0.1:${WEBVIEW_PORT}`;
+    const browser = await chromium.connectOverCDP(address).catch(() => null);
+    page = browser?.contexts()[0]?.pages()[0];
+    return Boolean(page);
   };
-  await until("fönstret är öppet", isOpen);
-  return { browser, page: browser.contexts()[0].pages()[0] };
+  await until("fönstret går att styra", isOpen);
+  return page;
 }
 
-const isFetched = (page) => () =>
-  page.evaluate(
-    (version) => globalThis.localStorage.getItem("skrivro.waitingUpdate") === version,
-    NEW,
-  );
-
 async function closesIntoNew(installer) {
-  say("När fönstret stängs:");
   await startOld(installer);
-  const { browser, page } = await connect();
-  await until("den nya är hämtad", isFetched(page));
-  await browser.close();
+  await untilFetched();
   close(false);
   await until(`${NEW} är installerad`, () => installed().startsWith(NEW));
   await wait(10_000);
   if (running()) throw new Error("Skrivro startade igen fast det stängdes");
-  say("  ok: Skrivro är fortfarande stängt");
+}
+
+async function startsIntoNew(installer) {
+  await startOld(installer);
+  await untilFetched();
+  close(true);
+  await until("Skrivro är stängt", () => running() === 0);
+  if (!installed().startsWith(OLD)) throw new Error("Uppdaterades redan när den stängdes av");
+  start();
+  await until(`${NEW} är installerad`, () => installed().startsWith(NEW));
+  await until("Skrivro har startat igen", () => running() > 0);
 }
 
 async function restartsIntoNew(installer) {
-  say("Med knappen Uppdatera:");
+  const folder = join(process.env.APPDATA, ID);
+  mkdirSync(folder, { recursive: true });
+  writeFileSync(join(folder, "remote-control"), "");
   await startOld(installer);
-  const { page } = await connect();
+  const page = await connect();
   await page.evaluate(() =>
     globalThis.localStorage.setItem("skrivro.app", JSON.stringify({ isOnboardingDone: true })),
   );
@@ -135,29 +148,36 @@ async function restartsIntoNew(installer) {
   await until("Skrivro har startat igen", () => running() > 0);
 }
 
-async function startsIntoNew(installer) {
-  say("Vid nästa start, när datorn stängdes av med Skrivro öppet:");
-  await startOld(installer);
-  const { browser, page } = await connect();
-  await until("den nya är hämtad", isFetched(page));
-  await wait(10_000);
-  await browser.close();
-  close(true);
-  await until("Skrivro är stängt", () => running() === 0);
-  if (!installed().startsWith(OLD)) throw new Error("Uppdaterades redan när den stängdes av");
-  start();
-  await until(`${NEW} är installerad`, () => installed().startsWith(NEW));
-  await until("Skrivro har startat igen", () => running() > 0);
+// What runs on the computer when a way fails, which the log has no other trace of.
+const processes = () =>
+  powershell(
+    "Get-CimInstance Win32_Process | Where-Object { $_.Name -match 'skrivro|webview|setup' } | " +
+      "ForEach-Object { $_.Name + ' ' + $_.CommandLine }",
+  );
+
+const WAYS = [
+  ["När fönstret stängs", closesIntoNew],
+  ["Vid nästa start, när datorn stängdes av med Skrivro öppet", startsIntoNew],
+  ["Med knappen Uppdatera", restartsIntoNew],
+];
+
+async function tryAll(installer) {
+  const failed = [];
+  for (const [name, updates] of WAYS) {
+    say(`${name}:`);
+    await updates(installer).catch((error) => {
+      failed.push(name);
+      say(`  FEL: ${error.message}\n  Installerad: ${installed()}\n${processes()}`);
+    });
+  }
+  return failed;
 }
 
 const key = makeKey();
 const newBuild = build(NEW, key);
 const oldBuild = build(OLD, key);
-const server = serve(newBuild);
-await closesIntoNew(oldBuild.installer);
-await restartsIntoNew(oldBuild.installer);
-await startsIntoNew(oldBuild.installer);
-close(true);
-server.close();
-say("Alla tre sätten uppdaterade Skrivro.");
-process.exit(0);
+serve(newBuild);
+const failed = await tryAll(oldBuild.installer);
+if (running()) close(true);
+say(failed.length > 0 ? `Misslyckades: ${failed.join(", ")}` : "Alla tre sätten fungerar.");
+process.exit(failed.length > 0 ? 1 : 0);
