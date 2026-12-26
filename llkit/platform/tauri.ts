@@ -8,14 +8,13 @@ import {
   Schedule,
   sendNotification,
 } from "@tauri-apps/plugin-notification";
-import { relaunch } from "@tauri-apps/plugin-process";
-import { check } from "@tauri-apps/plugin-updater";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { ask, open, save } from "@tauri-apps/plugin-dialog";
 import { exists, readFile, rename, watch, writeFile, type WatchEvent } from "@tauri-apps/plugin-fs";
 import { appDataDir, documentDir, homeDir } from "@tauri-apps/api/path";
 import { tauriFileSystem } from "../storage/tauriFileSystem.js";
 import type { BasePlatform, FileKind, PickKind } from "./types.js";
+import { checkForComputerUpdate } from "./computerUpdate.js";
 import { checkForAndroidUpdate, shareAsSave, shareFile } from "./android.js";
 import { isTestBuild, testAsk, testPath } from "./testMode.js";
 import { t } from "../i18n.js";
@@ -86,28 +85,9 @@ async function scheduleReminder(when: Date | null, title: string, body: string) 
     sendNotification({ id: REMINDER_ID, title, body, schedule: Schedule.at(when, false, true) });
 }
 
-async function checkForUpdate() {
-  const update = await check();
-  if (!update) return null;
-  return {
-    version: update.version,
-    ...(update.body ? { notes: update.body } : {}),
-    install: async (onProgress?: (share: number) => void) => {
-      let size = 0;
-      let done = 0;
-      await update.downloadAndInstall((event) => {
-        if (event.event === "Started") size = event.data.contentLength ?? 0;
-        if (event.event === "Progress") done += event.data.chunkLength;
-        if (size > 0) onProgress?.(Math.min(done / size, 1));
-      });
-      await relaunch();
-    },
-  };
-}
-
 // The computer updates itself; an Android phone fetches the APK; an iPhone has its App Store.
 function updateCheck(repository: string) {
-  if (!isPhone) return checkForUpdate;
+  if (!isPhone) return checkForComputerUpdate;
   if (isAndroid) return () => checkForAndroidUpdate(repository);
   return async () => null;
 }

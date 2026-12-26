@@ -204,7 +204,7 @@ export function App() {
       {project && <Screen app={app} project={project} />}
       {project && <BookToasts app={app} />}
       {!project && <StartScreen app={app} />}
-      <UpdateNotice session={app.session} />
+      <UpdateNotice />
       <ConfirmLayer />
     </>
   );

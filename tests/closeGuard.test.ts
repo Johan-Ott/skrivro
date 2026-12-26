@@ -77,3 +77,30 @@ describe("createCloseGuard's flushAll", () => {
     expect(isSafe).toBe(true);
   });
 });
+
+describe("createCloseGuard's last step", () => {
+  it("runs after everything is saved", async () => {
+    const window = fakeWindow();
+    const log: string[] = [];
+    const register = createCloseGuard(window.guardClose, () => {
+      log.push("update");
+      return Promise.resolve();
+    });
+    register(slowFlush(log, "scene"));
+
+    await window.close();
+
+    expect(log).toEqual(["scene", "update"]);
+  });
+
+  it("does not run when something could not be saved", async () => {
+    const window = fakeWindow();
+    const lastStep = vi.fn(() => Promise.resolve());
+    const register = createCloseGuard(window.guardClose, lastStep);
+    register(() => Promise.resolve(false));
+
+    await window.close();
+
+    expect(lastStep).not.toHaveBeenCalled();
+  });
+});

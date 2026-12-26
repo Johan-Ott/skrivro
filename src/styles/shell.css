@@ -129,6 +129,32 @@
   justify-content: flex-end;
 }
 
+.topbar .update-button {
+  flex: none;
+  height: 28px;
+  margin: 0 6px;
+  padding: 0 10px;
+  white-space: nowrap;
+}
+
+.topbar .update-button svg {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .topbar .update-button {
+    padding: 0 6px;
+  }
+
+  .topbar .update-button span {
+    display: none;
+  }
+
+  .topbar .update-button svg {
+    display: block;
+  }
+}
+
 .focus-header .window-controls {
   height: 48px;
   margin-right: -24px;
