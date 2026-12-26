@@ -2,7 +2,7 @@ import { readingScenes, type ReadingScene } from "../../project/reading.js";
 import type { AppState } from "../App.js";
 import { SceneText, useSceneDocs } from "../contents/sceneDocs.js";
 import type { Project } from "../useProject.js";
-import { t } from "../../i18n/i18n.js";
+import { chapterTitle, placeInBook } from "../bookLook.js";
 
 type ReadOnProps = {
   app: AppState;
@@ -11,10 +11,10 @@ type ReadOnProps = {
 };
 
 // A chapter's first scene names its chapter; the others follow a scene break with their title.
-function seamText(summaries: Project["summaries"], scene: ReadingScene) {
+function seamText({ fields, summaries }: Project, scene: ReadingScene) {
   const { chapter } = scene;
-  if (chapter?.isFirstScene)
-    return t("Kapitel {number} · {title}", { number: chapter.number, title: chapter.title });
+  const chapterName = chapter?.isFirstScene && chapterTitle(fields, chapter.title);
+  if (chapter && chapterName) return placeInBook(fields, chapter.number, chapterName);
   const title = summaries[scene.sceneId]?.title ?? "";
   return `* * *   ${title}`;
 }
@@ -34,7 +34,7 @@ function ShownReadOn({ app, project, sceneId, onOpen }: ReadOnProps & { sceneId:
           className="read-on-scene"
           onClick={() => onOpen(scene.sceneId)}
         >
-          <button className="read-on-seam">{seamText(project.summaries, scene)}</button>
+          <button className="read-on-seam">{seamText(project, scene)}</button>
           <SceneText doc={docs[scene.sceneId]} />
         </section>
       ))}

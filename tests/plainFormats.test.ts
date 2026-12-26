@@ -23,6 +23,26 @@ describe("plainBook", () => {
     );
   });
 
+  it("leaves out the numbers, and headings that are only a number, in a book without numbering", () => {
+    const unnumbered: OutlineItem[] = [
+      { kind: "chapter", number: 1, title: "Brevet" },
+      { kind: "scene", id: "koket" },
+      { kind: "chapter", number: 2, title: "Kapitel 2" },
+      { kind: "scene", id: "isen" },
+    ];
+
+    const bytes = plainBook(
+      { ...book, outline: unnumbered, hasNumbering: false },
+      "markdown",
+      "svensk",
+      "sv",
+    );
+
+    expect(new TextDecoder().decode(bytes)).toContain(
+      "### Brevet\n\nBrevet låg på *köksbordet*.\n\n* * *\n\nIsen bar.",
+    );
+  });
+
   it("writes plain text without the marks", () => {
     expect(asText("text")).toContain("1. BREVET\n\nBrevet låg på köksbordet.");
   });

@@ -66,7 +66,11 @@ describe("readBookScenes", () => {
 });
 
 describe("standardManuscript", () => {
-  async function build(typography: "svensk" | "engelsk" = "svensk", language = "sv-SE") {
+  async function build(
+    typography: "svensk" | "engelsk" = "svensk",
+    language = "sv-SE",
+    hasNumbering = true,
+  ) {
     const files = createMemoryFileSystem(FILES);
     const scenes = await readBookScenes(files, "/bok", ["01KOKET", "01ISEN"], {});
     const book = { title: "Vintervägen", subtitle: "Roman", author: "Elin Berg", words: 48_210 };
@@ -77,8 +81,17 @@ describe("standardManuscript", () => {
       typography,
       language,
       hasTitlePage: true,
+      hasNumbering,
     });
   }
+
+  it("leaves out Del I and Kapitel 1 when the book has no numbering", async () => {
+    const xml = await documentXml(await build("svensk", "sv-SE", false));
+
+    expect(xml).not.toContain("Del I");
+    expect(xml).not.toContain("Kapitel 1");
+    expect(xml).toContain("Vintern");
+  });
 
   it("writes the parts, chapters and scene text, with italics and scene breaks", async () => {
     const xml = await documentXml(await build());

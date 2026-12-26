@@ -1,23 +1,49 @@
-import { designOf } from "../../export/bookDesign.js";
+import { designOf, hasNumbering } from "../../export/bookDesign.js";
 import type { PlainFormat } from "../../export/plainFormats.js";
+import { bookLanguage } from "../../project/bookLanguage.js";
 import { findCover } from "../../project/cover.js";
+import { latestAnswer } from "../../project/rounds.js";
 import { platform } from "../platform.js";
 import type { Project } from "../useProject.js";
 import type { BookExtras } from "../../export/bookParts.js";
 import type { BookMaterial } from "./bookMaterial.js";
 import type { ExportChoices, ExportFormat } from "./useExport.js";
 
-// The e-book and the plain files, built from the book's material.
+// The e-book, the Word manuscript and the plain files, built from the book's material.
 
 type SaveFields = (fields: Record<string, unknown>) => void;
 
 const PLAIN: ExportFormat[] = ["markdown", "text", "html"];
 export const isPlain = (format: ExportFormat) => PLAIN.includes(format);
 
-export async function plainFile(material: BookMaterial, choices: ExportChoices, language: string) {
+export async function plainFile(project: Project, material: BookMaterial, choices: ExportChoices) {
   const { plainBook } = await import("../../export/plainFormats.js");
-  const book = { ...material, title: material.book.title, author: material.book.author };
+  const book = {
+    ...material,
+    title: material.book.title,
+    author: material.book.author,
+    hasNumbering: hasNumbering(designOf(project.fields)),
+  };
+  const language = bookLanguage(project.fields);
   return plainBook(book, choices.format as PlainFormat, choices.typography, language);
+}
+
+export async function manuscriptFile(
+  project: Project,
+  material: BookMaterial,
+  choices: ExportChoices,
+) {
+  const { standardManuscript } = await import("../../export/standardManuscript.js");
+  const letter = choices.hasLetterPage
+    ? await latestAnswer(platform.fileSystem, project.dir)
+    : null;
+  return standardManuscript({
+    ...material,
+    ...choices,
+    language: bookLanguage(project.fields),
+    letter,
+    hasNumbering: hasNumbering(designOf(project.fields)),
+  });
 }
 
 // The same id on every export, so e-readers see one book: the ISBN or an id kept in project.json.

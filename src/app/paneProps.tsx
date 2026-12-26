@@ -26,6 +26,7 @@ import { openInHome } from "./notes/noteHomes.js";
 import { SeriesNotes } from "./tree/TreeView.js";
 import type { OpenScene } from "./sceneSession.js";
 import type { Project } from "./useProject.js";
+import { placeInBook } from "./bookLook.js";
 import { t } from "../i18n/i18n.js";
 
 const openText = (app: AppState) => (id: string) => {
@@ -36,7 +37,7 @@ const openText = (app: AppState) => (id: string) => {
 function focusLocation(project: Project, scene: OpenScene | null) {
   const chapter = scene ? chapterOf(project.tree, scene.id) : null;
   const title = scene?.title ?? "";
-  return chapter ? t("Kapitel {number} · {title}", { number: chapter.number, title }) : title;
+  return chapter ? placeInBook(project.fields, chapter.number, title) : title;
 }
 
 function sceneHeader(app: AppState, project: Project, sceneId: string) {

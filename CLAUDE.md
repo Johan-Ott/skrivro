@@ -111,6 +111,10 @@ Run `npm run check` before saying a task is done. A Stop hook runs it too and bl
   The pages around the story are in `export/bookParts.ts`: cover, title, copyright and dedication
   before, thanks and about the author after. Their texts are `dedication`, `thanks` and
   `aboutAuthor` in project.json, written in Publicera's Bokuppgifter when the part is ticked.
+- Numrering "Ingen" (`design.chapterLabel`) holds everywhere the book is shown: print, EPUB, their
+  contents, Word, the plain files, Läs and over the text in Skriv (`printedHeading` and `ownTitle` in
+  `bookWords.ts`, `placeInBook` in `bookLook.ts`). A title that is only "Kapitel 1" or "Del II" then
+  counts as none. The tree, Innehåll and Publicera's list of parts keep the numbers, to find by.
 - Import lives in `src/import/`, used by onboarding's Importera. Every format becomes Markdown and
   then a book (`ImportedNode[]`, `markdownImport.ts`): with two heading levels the top is parts and
   the next chapters, deeper headings name scenes, and `***` splits scenes. DOCX goes through

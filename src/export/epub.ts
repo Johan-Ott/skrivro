@@ -57,7 +57,7 @@ function textPages(input: EpubInput): Page[] {
   let previous: OutlineItem["kind"] | null = null;
   for (const item of outline) {
     if (item.kind !== "scene") {
-      const tocLabel = contentsLabel(item, language);
+      const tocLabel = contentsLabel(item, language, look.design.chapterLabel);
       const body = openingHtml(item, language, look);
       current = { id: `${item.kind}-${item.number}`, title: tocLabel, body, tocLabel };
       pages.push(current);

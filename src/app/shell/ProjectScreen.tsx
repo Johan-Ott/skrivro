@@ -25,7 +25,7 @@ import { useNavigation, type Place } from "./useNavigation.js";
 import { lastPageOf, pageFinder, scenePagesOf, usePageMap } from "../usePageMap.js";
 import type { PageMap } from "../../project/pageMap.js";
 import { chapterOf } from "../../project/treeLabels.js";
-import { bookLook, runningHead } from "../bookLook.js";
+import { bookLook, chapterTitle, runningHead } from "../bookLook.js";
 import { t } from "../../i18n/i18n.js";
 import { TextBands } from "../TextBands.js";
 import { useLeftPerScene } from "../review/sceneLeft.js";
@@ -98,7 +98,7 @@ function pageParts(app: AppState, project: Project, pageMap: PageMap | null) {
     runningHead: runningHead(project.fields, {
       title: project.name,
       author: app.startup.preferences.authorName,
-      chapter: chapter?.title ?? "",
+      chapter: chapterTitle(project.fields, chapter?.title ?? ""),
     }),
     bookLook: bookLook(project.fields),
     folio: folioOf(sceneId, pageMap),

@@ -2,7 +2,7 @@ import type { Node } from "prosemirror-model";
 import type { BookDetails, OutlineItem, Typography } from "./book.js";
 import { backTexts, type BookExtras } from "./bookParts.js";
 import type { BookDesign } from "./bookDesign.js";
-import { bookWords, contentsLabel, designedLabel, titleBesideLabel } from "./bookWords.js";
+import { bookWords, contentsLabel, printedHeading } from "./bookWords.js";
 import {
   breakMark,
   chapterLayout,
@@ -93,14 +93,14 @@ function sceneParts(input: PrintInput, id: string, previous: OutlineItem["kind"]
 type Opening = Extract<OutlineItem, { kind: "part" | "chapter" }>;
 
 function openingCall(input: PrintInput, item: Opening, hasBleed: boolean) {
-  const label = designedLabel(item, input.language, input.design.chapterLabel);
+  const { chapterLabel } = input.design;
+  const { label, title } = printedHeading(item, input.language, chapterLabel);
   const extra = [
     `subtitle: ${optional(item.subtitle ?? "")}`,
     `epigraph: ${optional(item.epigraph ?? "")}`,
     `by: ${optional(item.epigraphBy ?? "")}`,
   ].join(", ");
-  const toc = typstString(contentsLabel(item, input.language));
-  const title = titleBesideLabel(item.title, label);
+  const toc = typstString(contentsLabel(item, input.language, chapterLabel));
   const start = `${optional(label ?? "")}, ${optional(title)}, ${toc}`;
   if (item.kind === "part") return `#del(${start}, extra: (${extra}))`;
   const layout = chapterLayout(input.design, item, input.images, hasBleed);

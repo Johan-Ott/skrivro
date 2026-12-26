@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { bookLook, chapterLabel, runningHead } from "../src/app/bookLook";
+import {
+  bookLook,
+  chapterLabel,
+  chapterTitle,
+  placeInBook,
+  runningHead,
+} from "../src/app/bookLook";
 
 const texts = { title: "Vintervägen", author: "Johan", chapter: "Brevet" };
 
@@ -8,6 +14,15 @@ describe("book type follows the book's design", () => {
     expect(chapterLabel({}, 8, "Brevet")).toBe("Kapitel 8");
     expect(chapterLabel({ design: { chapterLabel: "romersk" } }, 8, "Brevet")).toBe("VIII");
     expect(chapterLabel({ design: { chapterLabel: "ingen" } }, 8, "Brevet")).toBeNull();
+  });
+
+  it("names the place in the book without a number when the book has none", () => {
+    const fields = { design: { chapterLabel: "ingen" } };
+
+    expect(placeInBook({}, 8, "Köket")).toBe("Kapitel 8 · Köket");
+    expect(placeInBook(fields, 8, "Köket")).toBe("Köket");
+    expect(chapterTitle({}, "Kapitel 8")).toBe("Kapitel 8");
+    expect(chapterTitle(fields, "Kapitel 8")).toBe("");
   });
 
   it("shows the running head once when both pages show the same", () => {
