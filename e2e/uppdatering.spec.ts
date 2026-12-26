@@ -34,8 +34,9 @@ async function startWith(page: Page, found: Found, isLeft = false) {
 }
 
 const askForUpdates = async (page: Page) => {
-  await page.getByRole("button", { name: "Skrivro", exact: true }).click();
-  await page.getByRole("menuitem", { name: "Sök efter uppdateringar…" }).click();
+  await page.keyboard.press("Control+,");
+  await page.getByRole("button", { name: "Om Skrivro" }).click();
+  await page.getByRole("button", { name: "Sök efter uppdateringar" }).click();
 };
 
 test("a new version is fetched by itself and waits behind a button, with no popup", async ({
