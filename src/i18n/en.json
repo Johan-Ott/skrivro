@@ -182,6 +182,8 @@
   "Namn eller pseudonym": "Name or pen name",
   "Namn på den nya sorten": "Name of the new kind",
   "Namn på versionen": "Name of the version",
+  "Automatisk": "Automatic",
+  "Manuell": "Manual",
   "Namn, t.ex. Före omskrivning": "Name, e.g. Before the rewrite",
   "Namnet": "The name",
   "Namnlös scen": "Untitled scene",
@@ -1340,7 +1342,5 @@
   "Som brödtexten": "As the body text",
   "Som från början": "As at first",
   "Så här står stilens text i boken.": "This is how the style's text stands in the book.",
-  "Brödtextens typsnitt och storlek väljs i Publicera.": "The body text's typeface and size are chosen in Publish.",
-  "Automatisk": "Automatic",
-  "Manuell": "Manual"
+  "Brödtextens typsnitt och storlek väljs i Publicera.": "The body text's typeface and size are chosen in Publish."
 }

@@ -179,6 +179,8 @@
   "Namn eller pseudonym": "Navn eller pseudonym",
   "Namn på den nya sorten": "Navn på den nye typen",
   "Namn på versionen": "Navn på versjonen",
+  "Automatisk": "Automatisk",
+  "Manuell": "Manuell",
   "Namn, t.ex. Före omskrivning": "Navn, f.eks. Før omskrivingen",
   "Namnet": "Navnet",
   "Namnlös scen": "Scene uten navn",
@@ -1195,7 +1197,5 @@
   "Som brödtexten": "Som brødteksten",
   "Som från början": "Som fra start",
   "Så här står stilens text i boken.": "Slik står stilens tekst i boken.",
-  "Brödtextens typsnitt och storlek väljs i Publicera.": "Brødtekstens skrifttype og størrelse velges i Publiser.",
-  "Automatisk": "Automatisk",
-  "Manuell": "Manuell"
+  "Brödtextens typsnitt och storlek väljs i Publicera.": "Brødtekstens skrifttype og størrelse velges i Publiser."
 }
