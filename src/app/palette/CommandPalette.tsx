@@ -100,7 +100,7 @@ function ResultList(props: ResultProps) {
   }, [props.selected]);
   if (props.found.length === 0) return <p className="palette-empty">{t("Inga träffar")}</p>;
   return (
-    <div className="palette-results" role="listbox" ref={listRef}>
+    <div className="palette-results" role="listbox" aria-label={t("Sökresultat")} ref={listRef}>
       {props.found.map((entry, index) => (
         <ResultRow key={entry.id} index={index} {...props} />
       ))}

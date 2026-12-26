@@ -67,21 +67,6 @@ select:focus-visible {
   height: 22px;
 }
 
-.brand-button {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-button);
-  background: transparent;
-}
-
-.brand-button:hover {
-  background: var(--surface-hover);
-}
-
 .brand-mark.large {
   width: 56px;
   height: 56px;
@@ -2224,6 +2209,18 @@ body:has(.new-book-dialog) .new-book {
   font-variant-numeric: tabular-nums;
 }
 
+/* With the way to the editor behind ⋯, the walk's words give way before the row is cut off. */
+.selection-bar.walk-bar.tight .walk-bar-walk {
+  flex-shrink: 1;
+  min-width: 0;
+}
+
+.walk-bar.tight .walk-bar-place {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .walk-bar-counts {
   color: var(--text-label);
 }
@@ -2952,6 +2949,7 @@ body:has(.new-book-dialog) .new-book {
 
 .palette-filters {
   display: flex;
+  flex-shrink: 0;
   flex-wrap: wrap;
   gap: 6px;
   padding: 10px 12px;

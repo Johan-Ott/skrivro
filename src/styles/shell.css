@@ -312,7 +312,7 @@
   width: auto;
   padding: 0 6px 0 8px;
   border: 1px solid var(--border-control);
-  color: var(--text-dim);
+  color: var(--text-label);
 }
 
 .palette-button kbd {
@@ -922,6 +922,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
   padding-bottom: 12px;
   border-bottom: 1px solid var(--border-soft);
 }
@@ -1038,9 +1039,13 @@
   color: var(--text-dim);
 }
 
+/* A chapter's synopsis stays on one line in Innehåll, and ends in … where it is cut. */
 .contents-summary {
+  overflow: hidden;
   color: var(--text-label);
   line-height: 1.45;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .contents-pov,
@@ -1182,6 +1187,11 @@
   margin-right: auto;
   color: var(--text-muted);
   font-size: 13px;
+  white-space: nowrap;
+}
+
+.publish-bar > .button {
+  flex-shrink: 0;
   white-space: nowrap;
 }
 
@@ -1394,6 +1404,10 @@ div.publish-part {
   align-items: center;
   gap: 12px;
   padding: 0 16px;
+}
+
+.read-head .back-button {
+  align-self: center;
 }
 
 .read-turn:hover {
@@ -1855,7 +1869,7 @@ div.publish-part {
 
 .tree-tools-words {
   margin-left: auto;
-  color: var(--text-dim);
+  color: var(--text-label);
   font-size: 12px;
 }
 
@@ -2113,7 +2127,7 @@ div.publish-part {
 
 .contents-filter {
   display: flex;
-  flex-grow: 1;
+  flex: 1 1 140px;
   gap: 6px;
   align-items: center;
   max-width: 320px;
@@ -2206,7 +2220,7 @@ div.publish-part {
 
 .resume-hint {
   margin-top: 24px;
-  color: var(--text-dim);
+  color: var(--text-label);
   font-size: 13px;
 }
 
@@ -2515,6 +2529,7 @@ div.publish-part {
 .contents-bar-filter {
   display: flex;
   flex-grow: 1;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   min-width: 0;
@@ -3465,7 +3480,7 @@ div.publish-part {
 }
 
 .contents-goal {
-  color: var(--text-dim);
+  color: var(--text-label);
 }
 
 /* Where the reader learns a secret: a quiet mark among the labels. */

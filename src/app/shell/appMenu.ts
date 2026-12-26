@@ -64,7 +64,7 @@ const bookItem = (actions: AppMenuActions, key: BookAction): MenuItem[] => {
   return onSelect ? [{ label, onSelect }] : [];
 };
 
-// Sharing and copies, which only a book has.
+// Sharing is for a book; the shelf still has Säkerhetskopior.
 const bookGroups = (actions: AppMenuActions): MenuItem[] => [
   ...group(
     t("Dela och samarbeta"),
@@ -74,41 +74,31 @@ const bookGroups = (actions: AppMenuActions): MenuItem[] => [
   ...group(t("Kopior och export"), [
     ...bookItem(actions, "showVersions"),
     ...bookItem(actions, "exportZip"),
+    ...bookItem(actions, "showBackups"),
   ]),
 ];
 
-/** The menu beside the logo: the books, and what the open one holds. */
+/** The one menu on a computer: the books, what the open one holds, and Skrivro itself. */
 export function appMenu(actions: AppMenuActions): MenuItem[] {
+  const help = {
+    label: t("Hjälp och kortkommandon"),
+    shortcut: "?",
+    onSelect: actions.openShortcuts,
+  };
+  const about = { label: t("Om Skrivro"), separatorBefore: true, onSelect: actions.openAbout };
   return [
     { label: t("Bokhylla"), shortcut: shortcutOf("shelf"), onSelect: actions.showShelf },
     { label: t("Ny bok"), shortcut: shortcutOf("newBook"), onSelect: actions.newProject },
     { label: t("Öppna bok…"), onSelect: actions.openFolder },
     ...group(t("Boken"), actions.book, true),
     ...bookGroups(actions),
-  ];
-}
-
-/** The menu under the logo: Skrivro itself, the same whichever book is open. */
-export function programMenu(actions: AppMenuActions): MenuItem[] {
-  const help = {
-    label: t("Hjälp och kortkommandon"),
-    shortcut: "?",
-    onSelect: actions.openShortcuts,
-  };
-  return [
-    { label: t("Om Skrivro"), onSelect: actions.openAbout },
+    { label: t("Genrepaket…"), separatorBefore: true, onSelect: () => openPacks() },
     {
       label: t("Inställningar"),
       shortcut: shortcutOf("settings"),
-      separatorBefore: true,
       onSelect: actions.openSettings,
     },
-    ...bookItem(actions, "showBackups"),
-    { label: t("Genrepaket…"), onSelect: () => openPacks() },
-    ...helpItems(help, actions.sendFeedback).map((item, index) => ({
-      ...item,
-      separatorBefore: index === 0,
-    })),
+    ...group(t("Hjälp"), [...helpItems(help, actions.sendFeedback), about]),
   ];
 }
 

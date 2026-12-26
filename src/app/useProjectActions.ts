@@ -8,6 +8,7 @@ import {
 } from "../project/tree.js";
 import { chapterOf } from "../project/treeLabels.js";
 import { newSceneId } from "../storage/sceneId.js";
+import { usePhone } from "./phone/usePhone.js";
 import { platform } from "./platform.js";
 import type { SceneStatus } from "../manuscript/sceneFile.js";
 import {
@@ -99,21 +100,31 @@ async function newNode(project: Project, kind: NodeKind, placement: Placement): 
   return { id: await createScene(platform.fileSystem, project.dir, title), kind };
 }
 
+const noFocus = () => undefined;
+
+// A new chapter opens at its scene. On a phone the text would cover the tree, where the chapter
+// is being named, so there it waits to be tapped.
+function sceneToOpen(node: TreeNode, isPhone: boolean) {
+  if (node.kind === "scene") return node.id;
+  return isPhone ? undefined : node.children?.[0]?.id;
+}
+
 export function useProjectActions(input: ProjectActionsInput) {
-  const { project, session, updateTree, refresh, focusEditor } = input;
+  const isPhone = usePhone();
+  // A new scene takes the cursor; a new chapter is named in the tree first.
+  const { project, session, updateTree, refresh, focusEditor = noFocus } = input;
   const newItem = useCallback(
     async (kind: NodeKind, placement: Placement = null) => {
       if (!project || project.isReadOnly) return null;
       const node = await newNode(project, kind, placement);
       await updateTree(place(project.tree, node, placement, session.scene?.id ?? null));
       await refresh();
-      if (kind === "scene") {
-        await openScene(session, project.dir, node.id);
-        focusEditor?.();
-      }
+      const sceneId = sceneToOpen(node, isPhone);
+      if (sceneId) await openScene(session, project.dir, sceneId);
+      if (kind === "scene") focusEditor();
       return node.id;
     },
-    [project, session, updateTree, refresh, focusEditor],
+    [project, session, updateTree, refresh, focusEditor, isPhone],
   );
   return { newItem, ...useSceneFileActions({ project, session, refresh }) };
 }

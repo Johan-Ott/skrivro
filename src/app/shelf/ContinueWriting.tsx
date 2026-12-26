@@ -1,5 +1,6 @@
 import type { ShelfBook } from "../../project/shelf.js";
 import { amountOf, deadlineLine } from "../../project/shelfLines.js";
+import { dayKey } from "../../project/stats.js";
 import { placeIn } from "../resume/lastPlace.js";
 import { BookCover } from "./Book.js";
 import { t } from "../../i18n/i18n.js";
@@ -26,7 +27,7 @@ export function ContinueWriting(props: {
     .sort((one, other) => (other.updatedAt ?? 0) - (one.updatedAt ?? 0));
   if (!latest) return null;
   const quote = lastWords(latest.dir);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = dayKey(Date.now());
   const line = [amountOf(latest), deadlineLine(latest, today)].filter(Boolean).join(" · ");
   return (
     <section className="continue-writing" aria-label={t("Fortsätt skriva")}>
