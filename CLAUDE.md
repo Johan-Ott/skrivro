@@ -204,6 +204,8 @@ Run `npm run check` before saying a task is done. A Stop hook runs it too and bl
   scenes, the editor not editable. When format 2 comes, add its migration step in `readProjectFile`.
 - The top bar shows today's words against the daily goal. The reminder (`reminder.ts`)
   sends a local notice after the chosen hour when nothing is written; it needs Skrivro open.
+- Nytt i Skrivro (`WhatsNew.tsx`) never opens by itself: the gift icon in the top bar opens it, with a
+  dot after an update until it has been opened (`skrivro.seenVersion`). On a phone it is a menu row.
 - Publicera's export reports progress per chapter while scenes are read (`bookMaterial` onProgress);
   Avbryt bumps the run number so an old run's file is never saved.
 - The phone (`app/phone/`, `styles/phone.css`) follows the mobile design with screens of its own:

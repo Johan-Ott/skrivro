@@ -57,9 +57,12 @@ test("the text is copied too, in case no mail program opens", async ({ page, con
   expect(copied).toMatch(/^Sidkartan visar fel sida\.\n\n---\nSkrivro /);
 });
 
-test("after an update, Skrivro shows what is new once, and asks what the writer thinks", async ({
-  page,
-}) => {
+// An update from an old version, with its notes kept as the updater keeps them. GitHub answers
+// with `releases`, or not at all, so the tests never depend on what is published.
+async function startUpdated(page: Page, releases?: object[]) {
+  await page.route("https://api.github.com/**", (route) =>
+    releases ? route.fulfill({ json: releases }) : route.abort(),
+  );
   await page.addInitScript((version) => {
     if (sessionStorage.getItem("started")) return;
     localStorage.setItem("skrivro.app", JSON.stringify({ isOnboardingDone: true }));
@@ -71,15 +74,61 @@ test("after an update, Skrivro shows what is new once, and asks what the writer 
     sessionStorage.setItem("started", "yes");
   }, VERSION);
   await page.goto("/");
-  const news = page.getByRole("dialog", { name: `Nytt i Skrivro ${VERSION}` });
-
-  await expect(news).toContainText("Tidslinje");
-  await news.getByRole("button", { name: "Tyck till" }).click();
-  await expect(page.getByRole("dialog", { name: "Skicka feedback" })).toBeVisible();
-
-  await page.reload();
   await expect(page.getByRole("button", { name: "Prova exempelboken" })).toBeVisible();
-  await expect(page.getByRole("dialog", { name: /Nytt i Skrivro/ })).toBeHidden();
+}
+
+const NEWS = `Nytt i Skrivro ${VERSION}`;
+
+test("after an update nothing opens by itself, and the dot stays until the news is opened", async ({
+  page,
+}) => {
+  await startUpdated(page);
+  const icon = page.getByRole("button", { name: NEWS });
+  const dot = icon.locator(".news-dot");
+  const news = page.getByRole("dialog", { name: NEWS });
+
+  await expect(dot).toBeVisible();
+  await expect(news).toBeHidden();
+  await page.reload();
+  await expect(dot).toBeVisible();
+
+  await icon.click();
+  await expect(news).toContainText("Tidslinje");
+  await expect(dot).toBeHidden();
+  await page.reload();
+  await expect(icon).toBeVisible();
+  await expect(dot).toBeHidden();
+});
+
+test("the news leads to feedback", async ({ page }) => {
+  await startUpdated(page);
+
+  await page.getByRole("button", { name: NEWS }).click();
+  await page.getByRole("dialog", { name: NEWS }).getByRole("button", { name: "Tyck till" }).click();
+
+  await expect(page.getByRole("dialog", { name: "Skicka feedback" })).toBeVisible();
+});
+
+test("the news of many versions scrolls, and the buttons stay in the window", async ({ page }) => {
+  const body = Array.from(Array(80).keys(), (index) => `- Ändring ${index + 1}`).join("\n");
+  await startUpdated(page, [{ tag_name: `v${VERSION}`, body }]);
+
+  await page.getByRole("button", { name: NEWS }).click();
+  const news = page.getByRole("dialog", { name: NEWS });
+
+  await expect(news).toContainText("Ändring 80");
+  await expect(news.getByText(NEWS)).toBeInViewport({ ratio: 1 });
+  await expect(news.getByRole("button", { name: "Stäng" })).toBeInViewport({ ratio: 1 });
+});
+
+test("on a phone the news is in the menu", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await startUpdated(page);
+
+  await page.getByRole("button", { name: "Meny", exact: true }).click();
+  await page.getByRole("menuitem", { name: NEWS }).click();
+
+  await expect(page.getByRole("dialog", { name: NEWS })).toContainText("Tidslinje");
 });
 
 test("after a crash with errors, the next start offers to send them, and sends nothing itself", async ({

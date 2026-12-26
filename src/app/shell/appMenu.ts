@@ -1,3 +1,4 @@
+import { newsLabel, openNews } from "../WhatsNew.js";
 import { openPacks } from "../packs/PackList.js";
 import type { MenuItem } from "@llkit/Menu.js";
 import { checkForUpdates } from "@llkit/updates.js";
@@ -36,6 +37,9 @@ const BOOK_ITEMS: [BookAction, string][] = [
   ["importRevision", t("Läs in kommenterad Word-fil…")],
   ["showBackups", t("Säkerhetskopior…")],
 ];
+
+/** Nytt i Skrivro for the phone, which has no top bar to hold its icon. */
+export const newsItem = (): MenuItem => ({ label: newsLabel(), onSelect: openNews });
 
 /** A row that opens its items beside it; none when it has nothing to hold. */
 export const group = (label: string, items: MenuItem[], separatorBefore = false): MenuItem[] =>
@@ -104,6 +108,7 @@ export const phoneShelfMenu = (actions: AppMenuActions): MenuItem[] => [
   { label: t("Inställningar"), onSelect: actions.openSettings },
   { label: t("Genrepaket…"), onSelect: () => openPacks() },
   { label: t("Hjälp"), onSelect: actions.openShortcuts },
+  newsItem(),
   { label: t("Skicka feedback…"), onSelect: actions.sendFeedback },
   ...updateItem,
 ];

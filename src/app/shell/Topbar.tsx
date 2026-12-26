@@ -1,6 +1,7 @@
 import { LookButton } from "../settingsPanel.js";
 import { RemoteBadge } from "../settings/RemoteControlRow.js";
 import { WindowControls } from "@llkit/shell/WindowControls.js";
+import { NewsButton } from "./NewsButton.js";
 import { DayProgress } from "./DayProgress.js";
 import { TopbarMore } from "./TopbarMore.js";
 import type { MouseEvent, ReactNode } from "react";
@@ -81,6 +82,7 @@ export function ShelfTopbar(props: Pick<TopbarProps, "title" | "onMenu" | "profi
         {props.title}
       </span>
       <div className="topbar-end" data-tauri-drag-region>
+        <NewsButton />
         <WindowControls />
       </div>
     </header>
@@ -138,6 +140,7 @@ function TopbarEnd(props: TopbarProps) {
   return (
     <div className="topbar-end" data-tauri-drag-region>
       <RemoteBadge />
+      <NewsButton className="with-key" />
       {props.view === "skriv" && <LookButton />}
       <IconButton
         label={t("Läs som bok")}
