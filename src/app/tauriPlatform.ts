@@ -70,7 +70,8 @@ const remoteControl = (turnOn?: boolean) => invoke<RemoteState>("remote_control"
 
 export const tauriPlatform: Platform = {
   ...createTauriPlatform({ releases: "Johan-Ott/skrivro" }),
-  ...(__STORE__ ? { checkForUpdate: async () => null } : {}),
+  // A dev window would install the released Skrivro over the writer's own as it closes.
+  ...(__STORE__ || import.meta.env.DEV ? { checkForUpdate: async () => null } : {}),
   removeBook,
   backups,
   spelling,

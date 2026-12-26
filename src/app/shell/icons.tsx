@@ -156,3 +156,11 @@ export const HelpIcon = () => (
     <path d="M12 16.8v.1" />
   </Icon>
 );
+
+export const UpdateIcon = () => (
+  <Icon>
+    <path d="M12 4v11" />
+    <path d="m7 10 5 5 5-5" />
+    <path d="M5 20h14" />
+  </Icon>
+);

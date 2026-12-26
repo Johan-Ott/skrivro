@@ -3,6 +3,7 @@ import { RemoteBadge } from "../settings/RemoteControlRow.js";
 import { WindowControls } from "@llkit/shell/WindowControls.js";
 import { HelpButton } from "./HelpButton.js";
 import { NewsButton } from "./NewsButton.js";
+import { UpdateButton } from "./UpdateButton.js";
 import { DayProgress } from "./DayProgress.js";
 import { TopbarMore } from "./TopbarMore.js";
 import type { MouseEvent, ReactNode } from "react";
@@ -73,6 +74,15 @@ function ModeSwitch({ step, onStep, waiting }: Pick<TopbarProps, "step" | "onSte
   );
 }
 
+/** What is about Skrivro and not the book: a newer version, the news and help. */
+const SkrivroButtons = ({ help, className = "" }: { help: MenuItem[]; className?: string }) => (
+  <>
+    <UpdateButton />
+    <NewsButton className={className} />
+    <HelpButton className={className} items={help} />
+  </>
+);
+
 export function ShelfTopbar(props: Pick<TopbarProps, "title" | "onMenu" | "help" | "profile">) {
   return (
     <header className="topbar" data-tauri-drag-region>
@@ -86,8 +96,7 @@ export function ShelfTopbar(props: Pick<TopbarProps, "title" | "onMenu" | "help"
         {props.title}
       </span>
       <div className="topbar-end" data-tauri-drag-region>
-        <NewsButton />
-        <HelpButton items={props.help} />
+        <SkrivroButtons help={props.help} />
         <WindowControls />
       </div>
     </header>
@@ -145,8 +154,7 @@ function TopbarEnd(props: TopbarProps) {
   return (
     <div className="topbar-end" data-tauri-drag-region>
       <RemoteBadge />
-      <NewsButton className="with-key" />
-      <HelpButton className="with-key" items={props.help} />
+      <SkrivroButtons help={props.help} className="with-key" />
       {props.view === "skriv" && <LookButton />}
       <IconButton
         label={t("Läs som bok")}
