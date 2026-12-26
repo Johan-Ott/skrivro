@@ -1201,5 +1201,8 @@
   "Som brödtexten": "Som brødteksten",
   "Som från början": "Som fra start",
   "Så här står stilens text i boken.": "Slik står stilens tekst i boken.",
-  "Brödtextens typsnitt och storlek väljs i Publicera.": "Brødtekstens skrifttype og størrelse velges i Publiser."
+  "Brödtextens typsnitt och storlek väljs i Publicera.": "Brødtekstens skrifttype og størrelse velges i Publiser.",
+  "Boken kunde inte skapas. {reason}": "Boken kunne ikke opprettes. {reason}",
+  "Boken kunde inte byta namn. {reason}": "Boken kunne ikke få nytt navn. {reason}",
+  "Försök igen.": "Prøv igjen."
 }

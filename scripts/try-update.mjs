@@ -14,7 +14,7 @@ const NAME = "Skrivro Uppdateringsprov";
 const SERVER_PORT = 8765;
 // The port Skrivro opens itself, when asked by a file in its own folder (src-tauri/src/remote.rs).
 const WEBVIEW_PORT = 9334;
-const ID = "se.skrivro.uppdateringsprov";
+const TEST_ID = "se.skrivro.uppdateringsprov";
 const BUNDLES = "src-tauri/target/release/bundle/nsis";
 
 const work = mkdtempSync(join(tmpdir(), "skrivro-update-"));
@@ -49,7 +49,13 @@ function build(version, key) {
   const bundle = { active: true, targets: ["nsis"], createUpdaterArtifacts: true };
   writeFileSync(
     config,
-    JSON.stringify({ version, productName: NAME, identifier: ID, bundle, plugins: { updater } }),
+    JSON.stringify({
+      version,
+      productName: NAME,
+      identifier: TEST_ID,
+      bundle,
+      plugins: { updater },
+    }),
   );
   npx(["tauri", "build", "--config", config], {
     TAURI_SIGNING_PRIVATE_KEY: readFileSync(key.path, "utf8"),
@@ -133,7 +139,7 @@ async function startsIntoNew(installer) {
 }
 
 async function restartsIntoNew(installer) {
-  const folder = join(process.env.APPDATA, ID);
+  const folder = join(process.env.APPDATA, TEST_ID);
   mkdirSync(folder, { recursive: true });
   writeFileSync(join(folder, "remote-control"), "");
   await startOld(installer);

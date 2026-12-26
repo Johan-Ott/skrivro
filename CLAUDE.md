@@ -28,6 +28,9 @@ Run `npm run check` before saying a task is done. A Stop hook runs it too and bl
   focus dimming and typewriter only in the focus mode (Ctrl+Shift+F, Esc leaves).
 - `src/app/`: React. Logic sits in plain modules (`sceneSession.ts`); hooks and components
   only hold React state. `platform.ts` picks Tauri or the in-browser example project.
+- An open book is renamed from its title in the sidebar (menu, right-click, double-click), the
+  heading in Innehåll and Meny, Boken; all open `useRenameBook`. A dialog lies in llkit's `Backdrop`,
+  which closes only on a click that began on it.
 - `src/app/Menu.tsx` is the only menu: right-click, the add button and the style picker. Tree menu
   contents come from `tree/treeMenus.ts`. The command palette (Ctrl+K) lives in `app/palette/`;
   new commands go in `paletteEntries.ts`.

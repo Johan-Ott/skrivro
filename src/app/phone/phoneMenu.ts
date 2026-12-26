@@ -54,6 +54,7 @@ export function phoneMenu(
     ...group(
       t("Boken"),
       [
+        { label: t("Byt namn på boken…"), onSelect: dialogs.rename.open },
         { label: t("Tema…"), onSelect: book.theme.open },
         { label: t("Mallar och bitar…"), onSelect: book.templates.open },
         { label: t("Genrepaket…"), onSelect: () => openPacks() },
