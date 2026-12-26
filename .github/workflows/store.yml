@@ -3,8 +3,7 @@
 # stay on their version until the package of a new one is uploaded.
 name: store
 on:
-  push:
-    tags: ["v*"]
+  workflow_call:
   workflow_dispatch:
   pull_request:
     paths:

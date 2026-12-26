@@ -134,7 +134,7 @@ Play räknar allt som lämnar telefonen som insamlat, även till användarens eg
   värdena som ska in i `src-tauri/store.json`: Package/Identity/Name → `identityName`,
   Package/Identity/Publisher → `publisher`, Package/Properties/PublisherDisplayName →
   `publisherDisplayName`, och appens namn → `displayName`.
-- GitHub bygger `Skrivro.msix` för varje tagg (`store` under Actions, filen ligger under
+- GitHub bygger `Skrivro.msix` vid varje släpp (`release` under Actions, filen ligger under
   Artifacts), med nyckeln för Google Drive. `npm run build:store` bygger den på datorn, men utan
   nyckeln i `.env.local` fungerar inte Koppla Drive.
 - **Ladda upp den vid varje släpp.** Den som har Skrivro från Store får annars aldrig den nya

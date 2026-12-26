@@ -10,8 +10,8 @@
 - Version 0.1.0 (`npm run version -- X.Y.Z` sätter den överallt).
 - Signerade uppdateringar: appen frågar GitHub Releases vid start och var sjätte timme, hämtar en ny
   version i bakgrunden och installerar den när Skrivro stängs.
-- `.github/workflows/release.yml`: en tagg `vX.Y.Z` bygger Windows till ett utkast. macOS väntar
-  på Apple Developer-kontot i punkt 3.
+- `.github/workflows/release.yml`: ett nytt versionsnummer på `main` bygger och släpper versionen
+  (se Släpp nedan). macOS väntar på Apple Developer-kontot i punkt 3.
 - Typsnittens licenser ligger i `public/fonts/`; Om Skrivro nämner typsnitten och Typst.
 
 ## Johan gör, en gång
@@ -47,21 +47,29 @@
 
 ## Släpp
 
-```bash
-npm run version -- 0.1.0
-git commit -am "Skrivro 0.1.0" && git tag v0.1.0 && git push --follow-tags
-```
+1. Lägg nyheterna i en milstolpe med versionens nummer, som stängda issues med titeln
+   "Svenska | English". De blir nyhetstexten. Utan dem stannar släppet innan något byggs.
+2. Höj versionen i en pull request: `npm run version -- 1.0.3`.
+3. Slå ihop den till `main`. **Det är släppet.** GitHub (`release` under Actions) bygger Windows,
+   Android och Store-paketet, kontrollerna i `scripts/check-release.mjs` körs, och först när allt
+   har lyckats publiceras versionen, taggen skapas och webbplatsen uppdateras. Misslyckas något
+   ser ingen den nya versionen. Rätta felet och kör `release` igen under Actions.
+4. Ladda upp Store-paketet i Partner Center (`docs/butiker.md`), annars blir de som har Skrivro
+   från Microsoft Store kvar på sin version. Det ligger under Artifacts på samma körning.
 
-Bygg Android-appen och lägg den på utkastet innan det publiceras. Telefonerna letar efter en
-`.apk` i den senaste publicerade releasen och erbjuder den under Sök efter uppdateringar:
+Datorerna och telefonerna ser versionen från och med nu, vid start och var sjätte timme.
+
+### Android-nyckeln som hemlighet
+
+Steg 3 blir helt automatiskt när Skrivros Android-nyckel finns som två hemligheter på GitHub:
+`SKRIVRO_ANDROID_KEY` (`~/.penna/penna-release.jks` i base64) och `SKRIVRO_ANDROID_KEY_PASSWORD`
+(innehållet i `~/.penna/penna-release.pass`). Bygget stannar om nyckeln inte är samma som i de
+APK:er som redan är ute, för då skulle telefonerna neka uppdateringen.
+
+Utan hemligheterna blir släppet ett utkast. Bygg då APK:n på datorn med nyckeln, lägg den på
+utkastet och publicera under Releases på GitHub:
 
 ```bash
 npm run build:android
-gh release upload v0.1.0 out/Skrivro.apk
+gh release upload v1.0.3 out/Skrivro.apk
 ```
-
-Ladda upp Store-paketet i Partner Center (`docs/butiker.md`), annars blir de som har Skrivro från
-Microsoft Store kvar på sin version.
-
-Publicera sedan utkastet under Releases på GitHub. Datorerna och telefonerna ser det från
-och med nu, vid start och var sjätte timme.
